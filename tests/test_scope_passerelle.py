@@ -42,6 +42,7 @@ class BlocageAvantEnvoi(unittest.TestCase):
         icon = mock.Mock()
         with mock.patch.object(auth, "is_authenticated", return_value=True), \
                 mock.patch.object(auth, "valid_access_token", return_value="t"), \
+                mock.patch.object(auth, "refresh", return_value=None), \
                 mock.patch.object(auth, "has_passerelle_access",
                                   return_value=False), \
                 mock.patch.object(tray, "_propose_reconnect",
@@ -54,12 +55,24 @@ class BlocageAvantEnvoi(unittest.TestCase):
     def test_droit_accorde_entre_temps_passe_apres_reconnexion(self):
         with mock.patch.object(auth, "is_authenticated", return_value=True), \
                 mock.patch.object(auth, "valid_access_token", return_value="t"), \
+                mock.patch.object(auth, "refresh", return_value=None), \
                 mock.patch.object(auth, "has_passerelle_access",
                                   side_effect=[False, True]), \
                 mock.patch.object(tray, "_propose_reconnect", return_value=True), \
                 mock.patch.object(tray.dialog, "show_message") as msg:
             self.assertTrue(tray._ensure_authenticated(mock.Mock(), self.cfg))
         msg.assert_not_called()
+
+    def test_droit_accorde_entre_temps_passe_apres_renouvellement_silencieux(self):
+        with mock.patch.object(auth, "is_authenticated", return_value=True), \
+                mock.patch.object(auth, "valid_access_token", return_value="t"), \
+                mock.patch.object(auth, "refresh", return_value="t2") as ref, \
+                mock.patch.object(auth, "has_passerelle_access",
+                                  side_effect=[False, True]), \
+                mock.patch.object(tray, "_propose_reconnect") as reco:
+            self.assertTrue(tray._ensure_authenticated(mock.Mock(), self.cfg))
+        ref.assert_called_once_with(self.cfg)
+        reco.assert_not_called()
 
     def test_avec_droit_aucun_dialogue(self):
         with mock.patch.object(auth, "is_authenticated", return_value=True), \

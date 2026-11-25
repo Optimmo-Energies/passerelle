@@ -273,8 +273,11 @@ def _ensure_authenticated(icon: pystray.Icon, cfg: dict) -> bool:
     if auth.valid_access_token(cfg):
         if auth.has_passerelle_access():
             return True
-        # Droit absent du jeton : il a pu être accordé depuis la connexion,
-        # seule une reconnexion le fait apparaître.
+        # Droit absent du jeton : il a pu être accordé depuis. Le service
+        # d'auth relit les droits à chaque renouvellement : on tente d'abord
+        # un renouvellement silencieux, puis seulement une reconnexion.
+        if auth.refresh(cfg) and auth.has_passerelle_access():
+            return True
         if not _propose_reconnect(icon, cfg, auth.NO_ACCESS_MESSAGE):
             return False
     else:

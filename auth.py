@@ -175,8 +175,8 @@ def has_passerelle_access() -> bool:
 
     Simple confort d'IHM (prévenir avant l'envoi) : c'est le serveur qui fait
     foi. Jeton absent ou illisible → True, on le laisse trancher.
-    Les droits sont figés dans le jeton à la connexion : un droit accordé
-    entre-temps n'apparaît qu'après une reconnexion.
+    Les droits sont inscrits dans le jeton : un droit accordé entre-temps
+    n'apparaît qu'au renouvellement suivant du jeton (ou à la reconnexion).
     """
     access, _ = _load_tokens()
     claims = _token_claims(access) if access else None
