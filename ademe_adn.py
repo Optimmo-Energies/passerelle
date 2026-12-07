@@ -1036,7 +1036,8 @@ class Ctx:
         dep = [s for s in sorties if s.get("isDepensier")]
         self.sortie = (conv or sorties or [{}])[0]
         self.sortie_dep = (dep or [{}])[0]
-        self.calcul_effectue = bool(num(self.sortie.get("Ctotal")))
+        self.conso_ep_totale = adn.conso_ep_totale(self.sortie, self.calcul)
+        self.calcul_effectue = adn.calcul_effectue(self.sortie, self.calcul)
         self.diagnostiqueur = payload.get("diagnostiqueur") or {}
         self.interlocuteurs = payload.get("interlocuteurs") or {}
 
@@ -3014,10 +3015,10 @@ def build_sortie(ctx: Ctx) -> ET.Element:
         req(par_m2(s.get("CtotalEf"), surface)))
 
     bep = bloc("ep_conso", "ep_conso_", ep, epd)
-    add(bep, "ep_conso_5_usages", req(s.get("Ctotal")))
+    add(bep, "ep_conso_5_usages", req(ctx.conso_ep_totale))
     add(bep, "ep_conso_5_usages_m2",
         req(c.get("consommationAnnuelleEPParm2")
-            or par_m2(s.get("Ctotal"), surface)))
+            or par_m2(ctx.conso_ep_totale, surface)))
     add(bep, "classe_bilan_dpe", _classe_energie(ctx) or NIL)
 
     bges = bloc("emission_ges", "emission_ges_", ges, gesd)
@@ -3129,7 +3130,7 @@ def _classe_energie(ctx: Ctx) -> str:
     """
     conso = num(ctx.calcul.get("consommationAnnuelleEPParm2"))
     if conso is None:
-        total = num(ctx.sortie.get("Ctotal"))
+        total = ctx.conso_ep_totale
         surface = num(ctx.logement.get("surfaceHabitable"))
         conso = (total / surface) if (total and surface) else None
     seuils, _ = adn._seuils(ctx.src, _type_dossier(ctx))
@@ -3255,7 +3256,7 @@ def build_dpe(src, dossier: dict, mission: dict,
             "generateurs": len(generateurs),
             "emetteurs": len(ctx.emetteurs),
         },
-        "calcul_disponible": bool(num(ctx.sortie.get("Ctotal"))),
+        "calcul_disponible": ctx.calcul_effectue,
         "identifiants_non_resolus": sorted(set(ctx.manquants)),
         "champs_vides": sorted(set(ctx.vides)),
         "incidents": sorted(set(ctx.incidents)),
