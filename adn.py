@@ -383,6 +383,30 @@ def _sortie_moteur(src, id_saisie_lot: int) -> dict | None:
     return (conventionnels or rows)[-1]
 
 
+def conso_ep_totale(sortie: dict | None, calcul: dict | None) -> float | None:
+    """
+    Consommation annuelle totale en énergie primaire (kWh_ep), ou None si le
+    moteur n'a pas tourné.
+
+    `XDPEsortieMoteur.Ctotal` n'est pas toujours renseigné alors que le calcul
+    a bien eu lieu : selon le dossier, Analys'immo ne remplit que `CtotalaPV`
+    et `XDPEdetailCalcul.consommationAnnuelleEP`. Se fier à `Ctotal` seul
+    faisait refuser l'envoi avec « Le calcul n'a pas été lancé » sur un DPE
+    pourtant calculé (retour EX'IM, 04-07/12/2026).
+    """
+    sortie, calcul = sortie or {}, calcul or {}
+    return (_num(sortie.get("Ctotal")) or _num(sortie.get("CtotalaPV"))
+            or _num(calcul.get("consommationAnnuelleEP")) or None)
+
+
+def calcul_effectue(sortie: dict | None, calcul: dict | None) -> bool:
+    """Vrai dès qu'une grandeur de résultat du moteur 3CL est présente."""
+    if conso_ep_totale(sortie, calcul):
+        return True
+    return bool(_num((calcul or {}).get("consommationAnnuelleEPParm2"))
+                or _num((sortie or {}).get("CtotalEf")))
+
+
 # ── Résumé (même contrat que liciel.parse_dpe_summary) ───────────────────────
 def parse_dpe_summary(src, dossier: dict, mission: dict) -> dict:
     """
@@ -413,19 +437,21 @@ def parse_dpe_summary(src, dossier: dict, mission: dict) -> dict:
     calcul = _detail_calcul(src, lot["idSaisieLot"]) if lot else {}
     conso = _num(calcul.get("consommationAnnuelleEPParm2")) if calcul else None
     if conso is None and sortie:
-        total = _num(sortie.get("Ctotal"))
+        total = conso_ep_totale(sortie, calcul)
         s = _num(surface)
         conso = (total / s) if (total and s) else None
     co2 = _num(sortie.get("carboneTotal")) if sortie else None
     if co2 is None:
         co2 = _num(calcul.get("emissionsGESAnnuelleParm2")) if calcul else None
     cout = _num(sortie.get("coutTotal")) if sortie else None
+    if cout is None:
+        cout = _num(calcul.get("Dtotal")) if calcul else None
 
     # Un DPE dont le moteur 3CL n'a pas tourné n'a pas d'étiquette : ni classe,
     # ni consommation. Analys'immo laisse alors ces colonnes à zéro plutôt qu'à
-    # NULL, d'où le test sur la consommation totale et non sur leur présence.
-    calcul_effectue = bool(_num(sortie.get("Ctotal")) if sortie else None)
-    if not calcul_effectue:
+    # NULL, d'où le test sur les valeurs et non sur leur présence.
+    calcul_fait = calcul_effectue(sortie, calcul)
+    if not calcul_fait:
         conso = co2 = cout = None
 
     inters = interlocuteurs(src, dossier["idDossier"])
@@ -464,7 +490,7 @@ def parse_dpe_summary(src, dossier: dict, mission: dict) -> dict:
         "cout_annuel": _fmt(cout),
         "methode": entete.get("methode") or mission.get("idCategorieMission") or "—",
         "numero_ademe": numero or "—",
-        "calcul_effectue": calcul_effectue,
+        "calcul_effectue": calcul_fait,
         # Spécifique ADN : de quoi situer la mission sans ambiguïté.
         "adn": {
             "id_dossier": dossier["idDossier"],
