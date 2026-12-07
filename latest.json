@@ -1,6 +1,6 @@
 {
-    "notes": "Acces a la Passerelle : un compte dont le siege n'a pas active la Passerelle est prevenu avant l'envoi, et un acces accorde entre-temps est pris en compte sans reconnexion.",
+    "notes": "Analys'immo : un DPE deja calcule n'est plus refuse avec le message \"Le calcul n'a pas ete lance\". Acces a la Passerelle : avertissement avant l'envoi si le siege ne l'a pas active, acces accorde pris en compte sans reconnexion.",
     "url": "https://github.com/Optimmo-Energies/passerelle/releases/latest/download/PasserelleOptimmo.exe",
-    "version": "1.9.9",
-    "sha256": "8681418baef5503e665830bc1d7062301034d351b562b05a1717961257e78d14"
+    "version": "1.9.10",
+    "sha256": "433eb83953ed7f89e563e83d9e2a7c2a8b4f20fbf3d1662f4004a4e57f929a39"
 }
