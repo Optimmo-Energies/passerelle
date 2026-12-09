@@ -1,4 +1,5 @@
 """Boîte de dialogue de confirmation – Passerelle Optimmo."""
+
 import threading
 import tkinter as tk
 import unicodedata
@@ -11,28 +12,33 @@ from icon_gen import make_header_logo
 fonts_loader.load_inter()
 
 # ── Palette extraite du SVG Opticheck ────────────────────────────────────────
-C_BG        = "#FFFFFF"
-C_SURFACE   = "#F5F7FA"
-C_BORDER    = "#E2E8F0"
-C_HEADER_BG = "#0A1628"   # fond sombre Optimmo
-C_ACCENT    = "#009B6C"   # vert coche
+C_BG = "#FFFFFF"
+C_SURFACE = "#F5F7FA"
+C_BORDER = "#E2E8F0"
+C_HEADER_BG = "#0A1628"  # fond sombre Optimmo
+C_ACCENT = "#009B6C"  # vert coche
 C_ACCENT_HO = "#007A56"
-C_TEXT      = "#1A202C"
-C_MUTED     = "#718096"
-C_SUCCESS   = "#009B6C"
-C_ERROR     = "#C53030"
-C_BTN_SEC   = "#EDF2F7"
+C_TEXT = "#1A202C"
+C_MUTED = "#718096"
+C_SUCCESS = "#009B6C"
+C_ERROR = "#C53030"
+C_BTN_SEC = "#EDF2F7"
 C_BTN_SEC_H = "#E2E8F0"
 
 CLASSE_PALETTE = {
-    "A": "#07a24d", "B": "#4caf50", "C": "#ffb706",
-    "D": "#ff9100", "E": "#ff6c22", "F": "#e53935", "G": "#7b1fa2",
+    "A": "#07a24d",
+    "B": "#4caf50",
+    "C": "#ffb706",
+    "D": "#ff9100",
+    "E": "#ff6c22",
+    "F": "#e53935",
+    "G": "#7b1fa2",
 }
 
-F_REG  = ("Inter", 9)
-F_MED  = ("Inter", 9,  "bold")
-F_SM   = ("Inter", 8)
-F_LG   = ("Inter", 13, "bold")
+F_REG = ("Inter", 9)
+F_MED = ("Inter", 9, "bold")
+F_SM = ("Inter", 8)
+F_LG = ("Inter", 13, "bold")
 F_ICON = ("Inter", 28, "bold")
 
 
@@ -40,8 +46,9 @@ F_ICON = ("Inter", 28, "bold")
 _SPINNER_FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
 
 
-def _spin_button(root: tk.Misc, button: tk.Button,
-                 label: str = "Envoi en cours") -> None:
+def _spin_button(
+    root: tk.Misc, button: tk.Button, label: str = "Envoi en cours"
+) -> None:
     """
     Anime le texte d'un bouton (déjà désactivé) avec un spinner, pour signaler
     l'envoi en cours et décourager les clics répétés. L'animation s'arrête
@@ -64,6 +71,7 @@ def _spin_button(root: tk.Misc, button: tk.Button,
 def _pil_to_tk(img) -> tk.PhotoImage:
     """Convertit une image PIL en PhotoImage tkinter via un PNG en mémoire."""
     import io
+
     buf = io.BytesIO()
     img.save(buf, format="PNG")
     buf.seek(0)
@@ -78,16 +86,25 @@ def _is_empty(value) -> bool:
 def _row(parent, label: str, value: str, value_color: str = C_TEXT):
     f = tk.Frame(parent, bg=C_SURFACE)
     f.pack(fill="x", pady=2)
-    tk.Label(f, text=label, bg=C_SURFACE, fg=C_MUTED, font=F_SM,
-             width=20, anchor="w").pack(side="left")
-    tk.Label(f, text=value, bg=C_SURFACE, fg=value_color, font=F_MED,
-             anchor="w").pack(side="left", fill="x", expand=True)
+    tk.Label(
+        f, text=label, bg=C_SURFACE, fg=C_MUTED, font=F_SM, width=20, anchor="w"
+    ).pack(side="left")
+    tk.Label(f, text=value, bg=C_SURFACE, fg=value_color, font=F_MED, anchor="w").pack(
+        side="left", fill="x", expand=True
+    )
 
 
 def _badge(parent, lettre: str, label: str):
     color = CLASSE_PALETTE.get(lettre.upper(), "#718096")
-    tk.Label(parent, text=f"  {lettre}  {label}  ", bg=color, fg="white",
-             font=F_SM, padx=4, pady=3).pack(side="left", padx=(0, 6))
+    tk.Label(
+        parent,
+        text=f"  {lettre}  {label}  ",
+        bg=color,
+        fg="white",
+        font=F_SM,
+        padx=4,
+        pady=3,
+    ).pack(side="left", padx=(0, 6))
 
 
 def show_confirmation_dialog(summary: dict, nb_files: int, on_confirm) -> None:
@@ -105,16 +122,26 @@ def show_confirmation_dialog(summary: dict, nb_files: int, on_confirm) -> None:
     hdr.pack(fill="x")
 
     logo_img = _pil_to_tk(make_header_logo())
-    root._logo_ref = logo_img          # évite le garbage collect
-    tk.Label(hdr, image=logo_img, bg=C_HEADER_BG, bd=0).pack(
-        anchor="w", padx=4, pady=4)
+    root._logo_ref = logo_img  # évite le garbage collect
+    tk.Label(hdr, image=logo_img, bg=C_HEADER_BG, bd=0).pack(anchor="w", padx=4, pady=4)
 
-    tk.Label(root, text="Soumettre ce DPE pour analyse avant validation",
-             bg=C_BG, fg=C_MUTED, font=F_SM).pack(anchor="w", padx=20, pady=(8, 0))
+    tk.Label(
+        root,
+        text="Soumettre ce DPE pour analyse avant validation",
+        bg=C_BG,
+        fg=C_MUTED,
+        font=F_SM,
+    ).pack(anchor="w", padx=20, pady=(8, 0))
 
     # ── Carte dossier ─────────────────────────────────────────────────────────
-    card = tk.Frame(root, bg=C_SURFACE, padx=20, pady=14,
-                    highlightbackground=C_BORDER, highlightthickness=1)
+    card = tk.Frame(
+        root,
+        bg=C_SURFACE,
+        padx=20,
+        pady=14,
+        highlightbackground=C_BORDER,
+        highlightthickness=1,
+    )
     card.pack(fill="x", padx=20, pady=(8, 0))
 
     # On n'affiche que les champs réellement présents dans le dossier LICIEL.
@@ -132,11 +159,21 @@ def show_confirmation_dialog(summary: dict, nb_files: int, on_confirm) -> None:
     if not _is_empty(summary.get("methode")):
         _row(card, "Méthode", summary["methode"])
 
-    if not (_is_empty(summary.get("classe_energie")) and _is_empty(summary.get("classe_co2"))):
+    if not (
+        _is_empty(summary.get("classe_energie"))
+        and _is_empty(summary.get("classe_co2"))
+    ):
         badge_row = tk.Frame(card, bg=C_SURFACE, pady=6)
         badge_row.pack(fill="x")
-        tk.Label(badge_row, text="Classes", bg=C_SURFACE, fg=C_MUTED,
-                 font=F_SM, width=20, anchor="w").pack(side="left")
+        tk.Label(
+            badge_row,
+            text="Classes",
+            bg=C_SURFACE,
+            fg=C_MUTED,
+            font=F_SM,
+            width=20,
+            anchor="w",
+        ).pack(side="left")
         if not _is_empty(summary.get("classe_energie")):
             _badge(badge_row, summary["classe_energie"], "Énergie")
         if not _is_empty(summary.get("classe_co2")):
@@ -152,17 +189,33 @@ def show_confirmation_dialog(summary: dict, nb_files: int, on_confirm) -> None:
     btn_row.pack(fill="x")
 
     cancel_btn = tk.Button(
-        btn_row, text="Annuler", bg=C_BTN_SEC, fg=C_TEXT,
-        font=F_MED, relief="flat", padx=18, pady=9, cursor="hand2",
-        activebackground=C_BTN_SEC_H, activeforeground=C_TEXT,
+        btn_row,
+        text="Annuler",
+        bg=C_BTN_SEC,
+        fg=C_TEXT,
+        font=F_MED,
+        relief="flat",
+        padx=18,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_BTN_SEC_H,
+        activeforeground=C_TEXT,
         command=root.destroy,
     )
     cancel_btn.pack(side="left")
 
     ok_btn = tk.Button(
-        btn_row, text="Envoyer à Optimmo →", bg=C_ACCENT, fg="white",
-        font=F_MED, relief="flat", padx=18, pady=9, cursor="hand2",
-        activebackground=C_ACCENT_HO, activeforeground="white",
+        btn_row,
+        text="Envoyer à Optimmo →",
+        bg=C_ACCENT,
+        fg="white",
+        font=F_MED,
+        relief="flat",
+        padx=18,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_ACCENT_HO,
+        activeforeground="white",
     )
     ok_btn.pack(side="right")
 
@@ -193,7 +246,7 @@ def show_message(message: str) -> None:
 
     is_error = any(w in message.lower() for w in ("erreur", "error", "failed"))
     color = C_ERROR if is_error else C_SUCCESS
-    icon  = "✕" if is_error else "✓"
+    icon = "✕" if is_error else "✓"
 
     w2, h2 = 440, 210
     sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
@@ -201,12 +254,27 @@ def show_message(message: str) -> None:
 
     tk.Frame(win, bg=color, height=4).pack(fill="x")
     tk.Label(win, text=icon, bg=C_BG, fg=color, font=F_ICON).pack(pady=(20, 6))
-    tk.Label(win, text=message, bg=C_BG, fg=C_TEXT, font=F_REG,
-             wraplength=400, justify="center").pack(padx=24)
+    tk.Label(
+        win,
+        text=message,
+        bg=C_BG,
+        fg=C_TEXT,
+        font=F_REG,
+        wraplength=400,
+        justify="center",
+    ).pack(padx=24)
     tk.Button(
-        win, text="Fermer", bg=C_ACCENT, fg="white", font=F_MED,
-        relief="flat", padx=18, pady=9, cursor="hand2",
-        activebackground=C_ACCENT_HO, activeforeground="white",
+        win,
+        text="Fermer",
+        bg=C_ACCENT,
+        fg="white",
+        font=F_MED,
+        relief="flat",
+        padx=18,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_ACCENT_HO,
+        activeforeground="white",
         command=win.destroy,
     ).pack(pady=18)
     win.mainloop()
@@ -238,24 +306,50 @@ def show_reauth_dialog(message: str, on_reconnect) -> bool:
     win._logo_ref = logo_img
     tk.Label(hdr, image=logo_img, bg=C_HEADER_BG, bd=0).pack(anchor="w", padx=4, pady=4)
 
-    tk.Label(win, text="🔒", bg=C_BG, fg=C_ACCENT, font=("Inter", 24)).pack(pady=(16, 4))
-    tk.Label(win, text=message, bg=C_BG, fg=C_TEXT, font=F_REG,
-             wraplength=400, justify="center").pack(padx=24)
+    tk.Label(win, text="🔒", bg=C_BG, fg=C_ACCENT, font=("Inter", 24)).pack(
+        pady=(16, 4)
+    )
+    tk.Label(
+        win,
+        text=message,
+        bg=C_BG,
+        fg=C_TEXT,
+        font=F_REG,
+        wraplength=400,
+        justify="center",
+    ).pack(padx=24)
     status = tk.Label(win, text="", bg=C_BG, fg=C_MUTED, font=F_SM, wraplength=400)
     status.pack(pady=(8, 0))
 
     btn_row = tk.Frame(win, bg=C_BG)
     btn_row.pack(pady=18)
     later_btn = tk.Button(
-        btn_row, text="Plus tard", bg=C_BTN_SEC, fg=C_TEXT, font=F_MED,
-        relief="flat", padx=16, pady=9, cursor="hand2",
-        activebackground=C_BTN_SEC_H, activeforeground=C_TEXT, command=win.destroy,
+        btn_row,
+        text="Plus tard",
+        bg=C_BTN_SEC,
+        fg=C_TEXT,
+        font=F_MED,
+        relief="flat",
+        padx=16,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_BTN_SEC_H,
+        activeforeground=C_TEXT,
+        command=win.destroy,
     )
     later_btn.pack(side="left", padx=(0, 8))
     reconnect_btn = tk.Button(
-        btn_row, text="Se reconnecter", bg=C_ACCENT, fg="white", font=F_MED,
-        relief="flat", padx=18, pady=9, cursor="hand2",
-        activebackground=C_ACCENT_HO, activeforeground="white",
+        btn_row,
+        text="Se reconnecter",
+        bg=C_ACCENT,
+        fg="white",
+        font=F_MED,
+        relief="flat",
+        padx=18,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_ACCENT_HO,
+        activeforeground="white",
     )
     reconnect_btn.pack(side="left")
 
@@ -269,8 +363,9 @@ def show_reauth_dialog(message: str, on_reconnect) -> bool:
             later_btn.config(state="normal")
 
     def _do_reconnect() -> None:
-        status.config(text="Une page de connexion va s'ouvrir dans votre navigateur…",
-                      fg=C_MUTED)
+        status.config(
+            text="Une page de connexion va s'ouvrir dans votre navigateur…", fg=C_MUTED
+        )
         reconnect_btn.config(state="disabled", text="Reconnexion en cours…")
         later_btn.config(state="disabled")
 
@@ -291,10 +386,13 @@ def show_reauth_dialog(message: str, on_reconnect) -> bool:
 
 
 # ── Sélection du logiciel de diagnostic ───────────────────────────────────────
-def show_diag_setup_dialog(classify, source_labels: dict,
-                           initial_dir: str = "",
-                           heading: str = "Aucun logiciel de diagnostic détecté",
-                           body: str | None = None) -> tuple[str, str] | None:
+def show_diag_setup_dialog(
+    classify,
+    source_labels: dict,
+    initial_dir: str = "",
+    heading: str = "Aucun logiciel de diagnostic détecté",
+    body: str | None = None,
+) -> tuple[str, str] | None:
     """
     Explique qu'aucun logiciel de diagnostic n'est exploitable et propose de
     sélectionner le dossier d'installation du logiciel (LICIEL ou ADN
@@ -308,10 +406,12 @@ def show_diag_setup_dialog(classify, source_labels: dict,
     Renvoie (source, valeur) si un dossier valide a été retenu, sinon None.
     """
     if body is None:
-        body = ("La passerelle n'a trouvé ni LICIEL Diagnostics ni ADN "
-                "Evaluation sur ce poste.\n\nUn logiciel de diagnostic est "
-                "nécessaire pour transmettre vos DPE. S'il est installé à un "
-                "emplacement personnalisé, indiquez le dossier où il se trouve.")
+        body = (
+            "La passerelle n'a trouvé ni LICIEL Diagnostics ni ADN "
+            "Evaluation sur ce poste.\n\nUn logiciel de diagnostic est "
+            "nécessaire pour transmettre vos DPE. S'il est installé à un "
+            "emplacement personnalisé, indiquez le dossier où il se trouve."
+        )
     result: dict = {"value": None}
     win = tk.Tk()
     win.title("Passerelle Optimmo — Logiciel de diagnostic")
@@ -328,15 +428,22 @@ def show_diag_setup_dialog(classify, source_labels: dict,
     win._logo_ref = logo_img
     tk.Label(hdr, image=logo_img, bg=C_HEADER_BG, bd=0).pack(anchor="w", padx=4, pady=4)
 
-    tk.Label(win, text=heading,
-             bg=C_BG, fg=C_TEXT, font=F_LG).pack(anchor="w", padx=20, pady=(16, 4))
+    tk.Label(win, text=heading, bg=C_BG, fg=C_TEXT, font=F_LG).pack(
+        anchor="w", padx=20, pady=(16, 4)
+    )
     tk.Label(
-        win, text=body,
-        bg=C_BG, fg=C_MUTED, font=F_REG, wraplength=460, justify="left",
+        win,
+        text=body,
+        bg=C_BG,
+        fg=C_MUTED,
+        font=F_REG,
+        wraplength=460,
+        justify="left",
     ).pack(anchor="w", padx=20)
 
-    status = tk.Label(win, text="", bg=C_BG, fg=C_MUTED, font=F_SM,
-                      wraplength=460, justify="left")
+    status = tk.Label(
+        win, text="", bg=C_BG, fg=C_MUTED, font=F_SM, wraplength=460, justify="left"
+    )
     status.pack(anchor="w", padx=20, pady=(12, 0))
 
     def _choose() -> None:
@@ -351,30 +458,49 @@ def show_diag_setup_dialog(classify, source_labels: dict,
         found = classify(path)
         if found is None:
             status.config(
-                text=("Dossier non reconnu comme LICIEL ou Analys'immo.\n"
-                      "Sélectionnez le dossier racine du logiciel "
-                      "(ex. C:\\LICIEL_Diagnostics ou C:\\ADN_Evaluation), "
-                      "ou le dossier dans lequel LICIEL enregistre vos dossiers."),
+                text=(
+                    "Dossier non reconnu comme LICIEL ou Analys'immo.\n"
+                    "Sélectionnez le dossier racine du logiciel "
+                    "(ex. C:\\LICIEL_Diagnostics ou C:\\ADN_Evaluation), "
+                    "ou le dossier dans lequel LICIEL enregistre vos dossiers."
+                ),
                 fg=C_ERROR,
             )
             return
         label = source_labels.get(found[0], found[0])
-        status.config(text=f"{label} détecté. Configuration enregistrée.",
-                      fg=C_SUCCESS)
+        status.config(text=f"{label} détecté. Configuration enregistrée.", fg=C_SUCCESS)
         result["value"] = found
         win.after(700, win.destroy)
 
     btn_row = tk.Frame(win, bg=C_BG)
     btn_row.pack(side="bottom", fill="x", padx=20, pady=16)
     tk.Button(
-        btn_row, text="Plus tard", bg=C_BTN_SEC, fg=C_TEXT, font=F_MED,
-        relief="flat", padx=16, pady=9, cursor="hand2",
-        activebackground=C_BTN_SEC_H, activeforeground=C_TEXT, command=win.destroy,
+        btn_row,
+        text="Plus tard",
+        bg=C_BTN_SEC,
+        fg=C_TEXT,
+        font=F_MED,
+        relief="flat",
+        padx=16,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_BTN_SEC_H,
+        activeforeground=C_TEXT,
+        command=win.destroy,
     ).pack(side="left")
     tk.Button(
-        btn_row, text="Choisir le dossier…", bg=C_ACCENT, fg="white", font=F_MED,
-        relief="flat", padx=18, pady=9, cursor="hand2",
-        activebackground=C_ACCENT_HO, activeforeground="white", command=_choose,
+        btn_row,
+        text="Choisir le dossier…",
+        bg=C_ACCENT,
+        fg="white",
+        font=F_MED,
+        relief="flat",
+        padx=18,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_ACCENT_HO,
+        activeforeground="white",
+        command=_choose,
     ).pack(side="right")
 
     win.mainloop()
@@ -408,32 +534,45 @@ def show_liciel_folder_dialog(current: str, inspect) -> str | None:
     hdr.pack(fill="x")
     logo_img = _pil_to_tk(make_header_logo())
     win._logo_ref = logo_img
-    tk.Label(hdr, image=logo_img, bg=C_HEADER_BG, bd=0).pack(
-        anchor="w", padx=4, pady=4)
+    tk.Label(hdr, image=logo_img, bg=C_HEADER_BG, bd=0).pack(anchor="w", padx=4, pady=4)
 
-    tk.Label(win, text="Dossier d'enregistrement LICIEL",
-             bg=C_BG, fg=C_TEXT, font=F_LG).pack(anchor="w", padx=20, pady=(16, 4))
+    tk.Label(
+        win, text="Dossier d'enregistrement LICIEL", bg=C_BG, fg=C_TEXT, font=F_LG
+    ).pack(anchor="w", padx=20, pady=(16, 4))
     tk.Label(
         win,
-        text=("Indiquez le dossier dans lequel LICIEL enregistre vos dossiers. "
-              "C'est là que la passerelle ira chercher les DPE à transmettre.\n\n"
-              "Vous pouvez pointer la racine LICIEL (qui contient les "
-              "« Dossiers_2026 »), un dossier annuel, ou tout emplacement "
-              "personnalisé contenant directement vos dossiers."),
-        bg=C_BG, fg=C_MUTED, font=F_REG, wraplength=500, justify="left",
+        text=(
+            "Indiquez le dossier dans lequel LICIEL enregistre vos dossiers. "
+            "C'est là que la passerelle ira chercher les DPE à transmettre.\n\n"
+            "Vous pouvez pointer la racine LICIEL (qui contient les "
+            "« Dossiers_2026 »), un dossier annuel, ou tout emplacement "
+            "personnalisé contenant directement vos dossiers."
+        ),
+        bg=C_BG,
+        fg=C_MUTED,
+        font=F_REG,
+        wraplength=500,
+        justify="left",
     ).pack(anchor="w", padx=20)
 
     path_var = tk.StringVar(value=current or "")
 
     row = tk.Frame(win, bg=C_BG)
     row.pack(fill="x", padx=20, pady=(14, 0))
-    entry = tk.Entry(row, textvariable=path_var, font=F_REG, relief="flat",
-                     bg=C_SURFACE, highlightbackground=C_BORDER,
-                     highlightthickness=1)
+    entry = tk.Entry(
+        row,
+        textvariable=path_var,
+        font=F_REG,
+        relief="flat",
+        bg=C_SURFACE,
+        highlightbackground=C_BORDER,
+        highlightthickness=1,
+    )
     entry.pack(side="left", fill="x", expand=True, ipady=4)
 
-    status = tk.Label(win, text="", bg=C_BG, fg=C_MUTED, font=F_SM,
-                      wraplength=500, justify="left")
+    status = tk.Label(
+        win, text="", bg=C_BG, fg=C_MUTED, font=F_SM, wraplength=500, justify="left"
+    )
     status.pack(anchor="w", padx=20, pady=(10, 0))
 
     def _check(*_) -> bool:
@@ -453,9 +592,18 @@ def show_liciel_folder_dialog(current: str, inspect) -> str | None:
             _check()
 
     tk.Button(
-        row, text="Parcourir…", bg=C_BTN_SEC, fg=C_TEXT, font=F_MED,
-        relief="flat", padx=14, pady=6, cursor="hand2",
-        activebackground=C_BTN_SEC_H, activeforeground=C_TEXT, command=_browse,
+        row,
+        text="Parcourir…",
+        bg=C_BTN_SEC,
+        fg=C_TEXT,
+        font=F_MED,
+        relief="flat",
+        padx=14,
+        pady=6,
+        cursor="hand2",
+        activebackground=C_BTN_SEC_H,
+        activeforeground=C_TEXT,
+        command=_browse,
     ).pack(side="left", padx=(8, 0))
 
     def _save() -> None:
@@ -482,15 +630,32 @@ def show_liciel_folder_dialog(current: str, inspect) -> str | None:
     btn_row = tk.Frame(win, bg=C_BG)
     btn_row.pack(side="bottom", fill="x", padx=20, pady=16)
     tk.Button(
-        btn_row, text="Annuler", bg=C_BTN_SEC, fg=C_TEXT, font=F_MED,
-        relief="flat", padx=16, pady=9, cursor="hand2",
-        activebackground=C_BTN_SEC_H, activeforeground=C_TEXT,
+        btn_row,
+        text="Annuler",
+        bg=C_BTN_SEC,
+        fg=C_TEXT,
+        font=F_MED,
+        relief="flat",
+        padx=16,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_BTN_SEC_H,
+        activeforeground=C_TEXT,
         command=win.destroy,
     ).pack(side="left")
     tk.Button(
-        btn_row, text="Enregistrer", bg=C_ACCENT, fg="white", font=F_MED,
-        relief="flat", padx=18, pady=9, cursor="hand2",
-        activebackground=C_ACCENT_HO, activeforeground="white", command=_save,
+        btn_row,
+        text="Enregistrer",
+        bg=C_ACCENT,
+        fg="white",
+        font=F_MED,
+        relief="flat",
+        padx=18,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_ACCENT_HO,
+        activeforeground="white",
+        command=_save,
     ).pack(side="right")
 
     win.mainloop()
@@ -501,8 +666,9 @@ def show_liciel_folder_dialog(current: str, inspect) -> str | None:
 def _norm(s) -> str:
     """Minuscule + sans accents, pour une recherche tolérante."""
     s = str(s or "").lower()
-    return "".join(c for c in unicodedata.normalize("NFD", s)
-                   if unicodedata.category(c) != "Mn")
+    return "".join(
+        c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn"
+    )
 
 
 # Champs de tri proposés : libellé affiché → clé de tri sur un dossier.
@@ -512,11 +678,11 @@ def sans_numero_ademe(d: dict) -> bool:
 
 
 _SORT_KEYS = {
-    "Date (récent)":    lambda d: -d.get("_order", 0),
-    "Dossier":          lambda d: _norm(d.get("dossier")),
-    "Donneur d'ordre":  lambda d: _norm(d.get("donneur_ordre")),
-    "Adresse":          lambda d: _norm(d.get("adresse")),
-    "Classe énergie":   lambda d: _norm(d.get("classe_energie")),
+    "Date (récent)": lambda d: -d.get("_order", 0),
+    "Dossier": lambda d: _norm(d.get("dossier")),
+    "Donneur d'ordre": lambda d: _norm(d.get("donneur_ordre")),
+    "Adresse": lambda d: _norm(d.get("adresse")),
+    "Classe énergie": lambda d: _norm(d.get("classe_energie")),
 }
 
 
@@ -525,8 +691,7 @@ _SORT_KEYS = {
 _MAX_LIGNES = 150
 
 
-def show_dossier_selection_dialog(dossiers: list[dict], on_send,
-                                  load_all=None) -> None:
+def show_dossier_selection_dialog(dossiers: list[dict], on_send, load_all=None) -> None:
     """
     Affiche la liste des dossiers LICIEL avec, par dossier : case à cocher,
     nom, donneur d'ordre, adresse, n° ADEME et classes. Recherche, tri et
@@ -562,7 +727,8 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
     # pour le corriger. Si aucun dossier ne répond au filtre, on l'enlève pour
     # ne pas ouvrir une liste vide.
     sans_ademe_var = tk.BooleanVar(
-        value=any(d.get("has_dpe") and sans_numero_ademe(d) for d in dossiers))
+        value=any(d.get("has_dpe") and sans_numero_ademe(d) for d in dossiers)
+    )
     dir_desc = {"v": True}
 
     def _var(d: dict) -> tk.BooleanVar:
@@ -576,57 +742,95 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
     hdr.pack(fill="x")
     logo_img = _pil_to_tk(make_header_logo())
     root._logo_ref = logo_img
-    tk.Label(hdr, image=logo_img, bg=C_HEADER_BG, bd=0).pack(
-        anchor="w", padx=4, pady=4)
+    tk.Label(hdr, image=logo_img, bg=C_HEADER_BG, bd=0).pack(anchor="w", padx=4, pady=4)
 
     nb_dpe = sum(1 for d in dossiers if d.get("has_dpe"))
     tk.Label(
         root,
         text=f"{len(dossiers)} dossiers — {nb_dpe} avec une mission DPE transmissible",
-        bg=C_BG, fg=C_MUTED, font=F_SM,
+        bg=C_BG,
+        fg=C_MUTED,
+        font=F_SM,
     ).pack(anchor="w", padx=20, pady=(8, 2))
 
     # ── Barre d'outils : recherche + tri + masquage ───────────────────────────
     tools = tk.Frame(root, bg=C_BG)
     tools.pack(fill="x", padx=20, pady=(4, 0))
 
-    tk.Label(tools, text="Rechercher", bg=C_BG, fg=C_MUTED, font=F_SM).pack(
-        side="left")
-    search_entry = tk.Entry(tools, textvariable=search_var, font=F_REG,
-                            relief="flat", bg=C_SURFACE,
-                            highlightbackground=C_BORDER, highlightthickness=1)
+    tk.Label(tools, text="Rechercher", bg=C_BG, fg=C_MUTED, font=F_SM).pack(side="left")
+    search_entry = tk.Entry(
+        tools,
+        textvariable=search_var,
+        font=F_REG,
+        relief="flat",
+        bg=C_SURFACE,
+        highlightbackground=C_BORDER,
+        highlightthickness=1,
+    )
     search_entry.pack(side="left", fill="x", expand=True, padx=(6, 10), ipady=3)
 
     tk.Label(tools, text="Trier", bg=C_BG, fg=C_MUTED, font=F_SM).pack(side="left")
-    sort_combo = ttk.Combobox(tools, textvariable=sort_var, state="readonly",
-                              values=list(_SORT_KEYS), width=14, font=F_SM)
+    sort_combo = ttk.Combobox(
+        tools,
+        textvariable=sort_var,
+        state="readonly",
+        values=list(_SORT_KEYS),
+        width=14,
+        font=F_SM,
+    )
     sort_combo.pack(side="left", padx=(6, 4))
 
-    dir_btn = tk.Button(tools, text="▼", bg=C_BTN_SEC, fg=C_TEXT, font=F_SM,
-                        relief="flat", width=3, cursor="hand2",
-                        activebackground=C_BTN_SEC_H)
+    dir_btn = tk.Button(
+        tools,
+        text="▼",
+        bg=C_BTN_SEC,
+        fg=C_TEXT,
+        font=F_SM,
+        relief="flat",
+        width=3,
+        cursor="hand2",
+        activebackground=C_BTN_SEC_H,
+    )
     dir_btn.pack(side="left")
 
     if load_all is not None:
         all_row = tk.Frame(root, bg=C_BG)
         all_row.pack(fill="x", padx=20, pady=(6, 0))
         load_btn = tk.Button(
-            all_row, text="Chercher dans tous les dossiers", bg=C_BTN_SEC,
-            fg=C_TEXT, font=F_SM, relief="flat", cursor="hand2",
-            activebackground=C_BTN_SEC_H)
+            all_row,
+            text="Chercher dans tous les dossiers",
+            bg=C_BTN_SEC,
+            fg=C_TEXT,
+            font=F_SM,
+            relief="flat",
+            cursor="hand2",
+            activebackground=C_BTN_SEC_H,
+        )
         load_btn.pack(side="left")
 
     hide_row = tk.Frame(root, bg=C_BG)
     hide_row.pack(fill="x", padx=20, pady=(6, 4))
     tk.Checkbutton(
-        hide_row, text="Masquer les dossiers sans mission DPE",
-        variable=hide_var, bg=C_BG, activebackground=C_BG, fg=C_TEXT,
-        font=F_SM, selectcolor=C_BG, cursor="hand2",
+        hide_row,
+        text="Masquer les dossiers sans mission DPE",
+        variable=hide_var,
+        bg=C_BG,
+        activebackground=C_BG,
+        fg=C_TEXT,
+        font=F_SM,
+        selectcolor=C_BG,
+        cursor="hand2",
     ).pack(side="left")
     tk.Checkbutton(
-        hide_row, text="Uniquement sans n° ADEME",
-        variable=sans_ademe_var, bg=C_BG, activebackground=C_BG, fg=C_TEXT,
-        font=F_SM, selectcolor=C_BG, cursor="hand2",
+        hide_row,
+        text="Uniquement sans n° ADEME",
+        variable=sans_ademe_var,
+        bg=C_BG,
+        activebackground=C_BG,
+        fg=C_TEXT,
+        font=F_SM,
+        selectcolor=C_BG,
+        cursor="hand2",
     ).pack(side="left", padx=(12, 0))
     count_lbl = tk.Label(hide_row, text="", bg=C_BG, fg=C_MUTED, font=F_SM)
     count_lbl.pack(side="right")
@@ -637,8 +841,9 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
     canvas = tk.Canvas(list_wrap, bg=C_BG, highlightthickness=0)
     scroll = ttk.Scrollbar(list_wrap, orient="vertical", command=canvas.yview)
     inner = tk.Frame(canvas, bg=C_BG)
-    inner.bind("<Configure>",
-               lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
+    inner.bind(
+        "<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
+    )
     canvas.create_window((0, 0), window=inner, anchor="nw", width=w - 56)
     canvas.configure(yscrollcommand=scroll.set)
     canvas.pack(side="left", fill="both", expand=True)
@@ -646,6 +851,7 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
 
     def _on_wheel(event):
         canvas.yview_scroll(int(-event.delta / 120), "units")
+
     canvas.bind_all("<MouseWheel>", _on_wheel)
 
     def _visible() -> list[dict]:
@@ -656,10 +862,14 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
             items = [d for d in items if sans_numero_ademe(d)]
         q = _norm(search_var.get())
         if q:
+
             def match(d):
-                hay = " ".join(_norm(d.get(k)) for k in
-                               ("dossier", "donneur_ordre", "adresse", "numero_ademe"))
+                hay = " ".join(
+                    _norm(d.get(k))
+                    for k in ("dossier", "donneur_ordre", "adresse", "numero_ademe")
+                )
                 return all(part in hay for part in q.split())
+
             items = [d for d in items if match(d)]
         keyf = _SORT_KEYS.get(sort_var.get(), _SORT_KEYS["Date (récent)"])
         return sorted(items, key=keyf, reverse=dir_desc["v"])
@@ -672,21 +882,34 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
         count_lbl.config(text=f"{len(items)} affiché(s)")
         for d in items[:_MAX_LIGNES]:
             eligible = d.get("has_dpe", False)
-            rowf = tk.Frame(inner, bg=C_SURFACE if eligible else C_BG,
-                            highlightbackground=C_BORDER, highlightthickness=1)
+            rowf = tk.Frame(
+                inner,
+                bg=C_SURFACE if eligible else C_BG,
+                highlightbackground=C_BORDER,
+                highlightthickness=1,
+            )
             rowf.pack(fill="x", pady=3)
 
             tk.Checkbutton(
-                rowf, variable=_var(d), bg=rowf["bg"], activebackground=rowf["bg"],
-                selectcolor=C_BG, state="normal" if eligible else "disabled",
+                rowf,
+                variable=_var(d),
+                bg=rowf["bg"],
+                activebackground=rowf["bg"],
+                selectcolor=C_BG,
+                state="normal" if eligible else "disabled",
             ).pack(side="left", padx=(6, 4), pady=8)
 
             info = tk.Frame(rowf, bg=rowf["bg"])
             info.pack(side="left", fill="x", expand=True, pady=4)
 
-            tk.Label(info, text=d.get("dossier", "—"), bg=rowf["bg"],
-                     fg=C_TEXT if eligible else C_MUTED, font=F_MED,
-                     anchor="w").pack(fill="x")
+            tk.Label(
+                info,
+                text=d.get("dossier", "—"),
+                bg=rowf["bg"],
+                fg=C_TEXT if eligible else C_MUTED,
+                font=F_MED,
+                anchor="w",
+            ).pack(fill="x")
 
             do = d.get("donneur_ordre", "")
             adr = d.get("adresse", "")
@@ -696,13 +919,20 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
             if adr:
                 line2_bits.append(adr)
             if line2_bits:
-                tk.Label(info, text="   ·   ".join(line2_bits), bg=rowf["bg"],
-                         fg=C_TEXT if eligible else C_MUTED, font=F_SM,
-                         anchor="w").pack(fill="x")
+                tk.Label(
+                    info,
+                    text="   ·   ".join(line2_bits),
+                    bg=rowf["bg"],
+                    fg=C_TEXT if eligible else C_MUTED,
+                    font=F_SM,
+                    anchor="w",
+                ).pack(fill="x")
 
             if eligible:
                 ademe = d.get("numero_ademe", "—")
-                ademe_txt = ademe if not _is_empty(ademe) else "DPE en cours (non publié)"
+                ademe_txt = (
+                    ademe if not _is_empty(ademe) else "DPE en cours (non publié)"
+                )
                 bits = [f"ADEME : {ademe_txt}"]
                 if not _is_empty(d.get("classe_energie")):
                     bits.append(f"Énergie {d['classe_energie']}")
@@ -711,11 +941,17 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
                 sub = "   ·   ".join(bits)
             else:
                 sub = "Pas de mission DPE — rien à transmettre"
-            tk.Label(info, text=sub, bg=rowf["bg"], fg=C_MUTED, font=F_SM,
-                     anchor="w").pack(fill="x")
+            tk.Label(
+                info, text=sub, bg=rowf["bg"], fg=C_MUTED, font=F_SM, anchor="w"
+            ).pack(fill="x")
         if reste:
-            tk.Label(inner, text=f"… et {reste} autre(s) : affinez la recherche.",
-                     bg=C_BG, fg=C_MUTED, font=F_SM).pack(pady=6)
+            tk.Label(
+                inner,
+                text=f"… et {reste} autre(s) : affinez la recherche.",
+                bg=C_BG,
+                fg=C_MUTED,
+                font=F_SM,
+            ).pack(pady=6)
         canvas.yview_moveto(0)
 
     def _flip_dir():
@@ -738,14 +974,14 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
     status_lbl.pack(pady=(0, 8))
 
     if load_all is not None:
+
         def _load_all():
             load_btn.config(state="disabled", text="Chargement…")
             root.update_idletasks()
             try:
                 tous = load_all()
             except Exception as e:
-                load_btn.config(state="normal",
-                                text="Chercher dans tous les dossiers")
+                load_btn.config(state="normal", text="Chercher dans tous les dossiers")
                 status_lbl.config(text=f"Lecture impossible : {e}"[:120])
                 return
             # Les DPE déjà résumés gardent leur résumé complet.
@@ -756,8 +992,7 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
                     dossiers.append(d)
             for i, d in enumerate(dossiers):
                 d["_order"] = len(dossiers) - i
-            load_btn.config(
-                text=f"Tous les dossiers chargés (+{len(dossiers) - n0} DPE)")
+            load_btn.config(text=f"Tous les dossiers chargés (+{len(dossiers) - n0})")
             _render()
 
         load_btn.config(command=_load_all)
@@ -769,29 +1004,56 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
             _var(d).set(target)
 
     all_btn = tk.Button(
-        btn_row, text="Tous (affichés)", bg=C_BTN_SEC, fg=C_TEXT, font=F_MED,
-        relief="flat", padx=16, pady=9, cursor="hand2",
-        activebackground=C_BTN_SEC_H, command=_toggle_all,
+        btn_row,
+        text="Tous (affichés)",
+        bg=C_BTN_SEC,
+        fg=C_TEXT,
+        font=F_MED,
+        relief="flat",
+        padx=16,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_BTN_SEC_H,
+        command=_toggle_all,
     )
     all_btn.pack(side="left")
 
     cancel_btn = tk.Button(
-        btn_row, text="Fermer", bg=C_BTN_SEC, fg=C_TEXT, font=F_MED,
-        relief="flat", padx=16, pady=9, cursor="hand2",
-        activebackground=C_BTN_SEC_H, command=root.destroy,
+        btn_row,
+        text="Fermer",
+        bg=C_BTN_SEC,
+        fg=C_TEXT,
+        font=F_MED,
+        relief="flat",
+        padx=16,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_BTN_SEC_H,
+        command=root.destroy,
     )
     cancel_btn.pack(side="left", padx=(8, 0))
 
     send_btn = tk.Button(
-        btn_row, text="Envoyer la sélection →", bg=C_ACCENT, fg="white",
-        font=F_MED, relief="flat", padx=18, pady=9, cursor="hand2",
-        activebackground=C_ACCENT_HO, activeforeground="white",
+        btn_row,
+        text="Envoyer la sélection →",
+        bg=C_ACCENT,
+        fg="white",
+        font=F_MED,
+        relief="flat",
+        padx=18,
+        pady=9,
+        cursor="hand2",
+        activebackground=C_ACCENT_HO,
+        activeforeground="white",
     )
     send_btn.pack(side="right")
 
     def _do_send():
-        selection = [d for d in dossiers
-                     if str(d["path"]) in sel_vars and sel_vars[str(d["path"])].get()]
+        selection = [
+            d
+            for d in dossiers
+            if str(d["path"]) in sel_vars and sel_vars[str(d["path"])].get()
+        ]
         if not selection:
             status_lbl.config(text="Sélectionnez au moins un dossier.", fg=C_ERROR)
             return
@@ -801,7 +1063,9 @@ def show_dossier_selection_dialog(dossiers: list[dict], on_send,
         canvas.unbind_all("<MouseWheel>")
         _spin_button(root, send_btn, "Envoi de la sélection")
         threading.Thread(
-            target=lambda: root.after(0, lambda: _show_result(root, on_send(selection))),
+            target=lambda: root.after(
+                0, lambda: _show_result(root, on_send(selection))
+            ),
             daemon=True,
         ).start()
 

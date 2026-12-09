@@ -39,22 +39,19 @@ def _iter_dossiers(liciel_root: str):
       - racine standard  : <racine>/Dossiers_AAAA/<dossier>/XML ;
       - dossier annuel ou emplacement personnalisé pointé directement :
         <racine>/<dossier>/XML.
+    Le sous-dossier de rangement peut porter n'importe quel nom (« 2026 »,
+    nom d'un technicien…), pas seulement « Dossiers_AAAA ».
     """
     root = Path(liciel_root)
     if not root.is_dir():
         return
-    seen: set[Path] = set()
-    for year_dir in root.glob("Dossiers_*"):
-        if not year_dir.is_dir():
+    for child in _children(root):
+        if _is_dossier(child):
+            yield child
             continue
-        for d in _children(year_dir):
-            if _is_dossier(d) and d not in seen:
-                seen.add(d)
+        for d in _children(child):
+            if _is_dossier(d):
                 yield d
-    for d in _children(root):
-        if _is_dossier(d) and d not in seen:
-            seen.add(d)
-            yield d
 
 
 def _mtime(p: Path) -> float:
@@ -132,8 +129,11 @@ def find_ademe_number(dossier: Path) -> str | None:
     Si plusieurs XML ADEME coexistent (remplacement, copie…), le plus
     récemment modifié est retenu.
     """
-    candidates = [f for f in dossier.iterdir()
-                  if f.suffix == ".xml" and _ADEME_PATTERN.match(f.stem)]
+    candidates = [
+        f
+        for f in dossier.iterdir()
+        if f.suffix == ".xml" and _ADEME_PATTERN.match(f.stem)
+    ]
     if not candidates:
         return None
     return max(candidates, key=lambda f: f.stat().st_mtime).stem
@@ -145,8 +145,11 @@ def find_depot_xml(dossier: Path) -> Path | None:
     télétransmission, avant attribution du numéro). None si le DPE n'a
     jamais été télétransmis.
     """
-    candidates = [f for f in dossier.iterdir()
-                  if f.suffix == ".xml" and _DEPOT_PATTERN.match(f.stem)]
+    candidates = [
+        f
+        for f in dossier.iterdir()
+        if f.suffix == ".xml" and _DEPOT_PATTERN.match(f.stem)
+    ]
     if not candidates:
         return None
     return max(candidates, key=lambda f: f.stat().st_mtime)
@@ -254,8 +257,11 @@ def read_entreprise(liciel_root: str) -> dict:
         text = path.read_bytes().decode("cp1252", errors="replace")
     except OSError:
         return {}
-    rows = [row.split("<colonne_Donnees_Entreprises>")
-            for row in text.split("<item_Donnees_Entreprises>") if row]
+    rows = [
+        row.split("<colonne_Donnees_Entreprises>")
+        for row in text.split("<item_Donnees_Entreprises>")
+        if row
+    ]
     if len(rows) < 2:
         return {}
     headers, values = rows[0], rows[1]
@@ -343,3 +349,42 @@ def parse_dpe_summary(dossier: Path) -> dict:
         info["numero_ademe"] = ademe
 
     return info
+
+
+def parse_light_summary(dossier: Path) -> dict:
+    """
+    Résumé minimal d'un dossier pour la liste de sélection : nom, présence
+    d'une mission DPE et n° ADEME, sans ouvrir les tables LICIEL.
+    """
+    return {
+        "dossier": dossier.name,
+        "annee": _annee(dossier),
+        "has_dpe": has_dpe_mission(dossier),
+        "donneur_ordre": "",
+        "adresse": "",
+        "classe_energie": "—",
+        "classe_co2": "—",
+        "numero_ademe": find_ademe_number(dossier) or "—",
+    }
+
+
+def dossiers_avec_resume(
+    liciel_root: str,
+    limit: int | None = 30,
+    resume_dossiers: int | None = None,
+) -> list[dict]:
+    """
+    Dossiers LICIEL du plus récent au plus ancien, chacun avec son résumé et
+    la clé 'path', pour la sélection de l'IHM.
+
+    - limit : ne garder que les N plus récents (None = tous).
+    - resume_dossiers : nombre de dossiers recevant le résumé complet, les
+      suivants n'ayant que le résumé minimal (None = tous).
+    """
+    resumes = []
+    for rang, dossier in enumerate(list_dossiers(liciel_root, limit=limit)):
+        complet = resume_dossiers is None or rang < resume_dossiers
+        resume = parse_dpe_summary(dossier) if complet else parse_light_summary(dossier)
+        resume["path"] = dossier
+        resumes.append(resume)
+    return resumes
