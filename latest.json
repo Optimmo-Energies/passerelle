@@ -1,6 +1,6 @@
 {
-    "notes": "Analys'immo : un DPE deja calcule n'est plus refuse avec le message \"Le calcul n'a pas ete lance\". Acces a la Passerelle : avertissement avant l'envoi si le siege ne l'a pas active, acces accorde pris en compte sans reconnexion.",
+    "notes": "LICIEL : bouton Chercher dans tous les dossiers pour retrouver un dossier au-dela des 30 plus recents ; les dossiers ranges dans un sous-dossier au nom libre (ex. 2026) sont detectes.",
     "url": "https://github.com/Optimmo-Energies/passerelle/releases/latest/download/PasserelleOptimmo.exe",
-    "version": "1.9.10",
-    "sha256": "433eb83953ed7f89e563e83d9e2a7c2a8b4f20fbf3d1662f4004a4e57f929a39"
+    "version": "1.9.11",
+    "sha256": "feed56a01cecba08a3bb971897cf5b2013a0b816e1dbb0317997c95a0c80d5b2"
 }
