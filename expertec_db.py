@@ -169,6 +169,9 @@ def run_query(base: Path, sql: str) -> str:
         done = subprocess.run(
             commande,
             capture_output=True,
+            # Sans console (exécutable fenêtré), l'entrée standard héritée est
+            # invalide : on la ferme explicitement.
+            stdin=subprocess.DEVNULL,
             timeout=_TIMEOUT_SECONDES,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         )
