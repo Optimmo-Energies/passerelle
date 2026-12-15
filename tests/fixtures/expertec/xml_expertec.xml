@@ -1,0 +1,566 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Dpe xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Administratif>
+    <dpe_a_remplacer xsi:nil="true" />
+    <reference_interne_projet>TEST-0001</reference_interne_projet>
+    <motif_remplacement xsi:nil="true" />
+    <dpe_immeuble_associe xsi:nil="true" />
+    <enum_version_id>2.6</enum_version_id>
+    <date_visite_diagnostiqueur>2026-11-04</date_visite_diagnostiqueur>
+    <nom_proprietaire>Proprietaire Test</nom_proprietaire>
+    <siren_proprietaire xsi:nil="true" />
+    <nom_proprietaire_installation_commune />
+    <date_etablissement_dpe>2026-11-04</date_etablissement_dpe>
+    <enum_modele_dpe_id>1</enum_modele_dpe_id>
+    <diagnostiqueur>
+      <usr_logiciel_id>99999</usr_logiciel_id>
+      <version_logiciel>EXPERTEC Pro 7.5</version_logiciel>
+      <version_moteur_calcul>3cl_BBS_2025.11.1.0</version_moteur_calcul>
+      <nom_diagnostiqueur>Dupont</nom_diagnostiqueur>
+      <prenom_diagnostiqueur>Camille</prenom_diagnostiqueur>
+      <mail_diagnostiqueur>diagnostiqueur@example.com</mail_diagnostiqueur>
+      <telephone_diagnostiqueur>01 00 00 00 00</telephone_diagnostiqueur>
+      <adresse_diagnostiqueur>1 rue de l'Exemple 75001 Paris</adresse_diagnostiqueur>
+      <entreprise_diagnostiqueur>Diagnostics Test</entreprise_diagnostiqueur>
+      <numero_certification_diagnostiqueur>CERT-0000</numero_certification_diagnostiqueur>
+      <organisme_certificateur>Organisme Test</organisme_certificateur>
+    </diagnostiqueur>
+    <geolocalisation>
+      <numero_fiscal_local xsi:nil="true" />
+      <rpls_log_id xsi:nil="true" />
+      <rpls_org_id xsi:nil="true" />
+      <id_batiment_rnb xsi:nil="true" />
+      <idpar xsi:nil="true" />
+      <immatriculation_copropriete xsi:nil="true" />
+      <adresses>
+        <adresse_bien>
+          <adresse_brut>1 rue de l'Exemple</adresse_brut>
+          <code_postal_brut>75001</code_postal_brut>
+          <nom_commune_brut>Paris</nom_commune_brut>
+          <label_brut>1 rue de l'Exemple 75001 PARIS</label_brut>
+          <label_brut_avec_complement>1 rue de l'Exemple 75001 PARIS</label_brut_avec_complement>
+          <enum_statut_geocodage_ban_id>1</enum_statut_geocodage_ban_id>
+          <ban_date_appel>2026-11-04</ban_date_appel>
+          <ban_id>75101_0000_00001</ban_id>
+          <ban_label>1 Rue de l'Exemple 75001 Paris</ban_label>
+          <ban_housenumber>1</ban_housenumber>
+          <ban_street>Rue de l'Exemple</ban_street>
+          <ban_citycode>75101</ban_citycode>
+          <ban_postcode>75001</ban_postcode>
+          <ban_city>Paris</ban_city>
+          <ban_type>housenumber</ban_type>
+          <ban_score>0.9</ban_score>
+          <ban_x>652000.0</ban_x>
+          <ban_y>6862000.0</ban_y>
+          <compl_nom_residence xsi:nil="true" />
+          <compl_ref_batiment />
+          <compl_etage_appartement>3</compl_etage_appartement>
+          <compl_ref_cage_escalier />
+          <compl_ref_logement />
+        </adresse_bien>
+        <adresse_proprietaire>
+          <adresse_brut>1 rue de l'Exemple</adresse_brut>
+          <code_postal_brut>75001</code_postal_brut>
+          <nom_commune_brut>Paris</nom_commune_brut>
+          <label_brut>1 rue de l'Exemple 75001 PARIS</label_brut>
+          <label_brut_avec_complement>1 rue de l'Exemple 75001 PARIS</label_brut_avec_complement>
+          <enum_statut_geocodage_ban_id>1</enum_statut_geocodage_ban_id>
+          <ban_date_appel>2026-11-04</ban_date_appel>
+          <ban_id>75101_0000_00001</ban_id>
+          <ban_label>1 Rue de l'Exemple 75001 Paris</ban_label>
+          <ban_housenumber>1</ban_housenumber>
+          <ban_street>Rue de l'Exemple</ban_street>
+          <ban_citycode>75101</ban_citycode>
+          <ban_postcode>75001</ban_postcode>
+          <ban_city>Paris</ban_city>
+          <ban_type>housenumber</ban_type>
+          <ban_score>0.9</ban_score>
+          <ban_x>652000.0</ban_x>
+          <ban_y>6862000.0</ban_y>
+          <compl_nom_residence xsi:nil="true" />
+          <compl_ref_batiment xsi:nil="true" />
+          <compl_ref_cage_escalier xsi:nil="true" />
+          <compl_ref_logement xsi:nil="true" />
+        </adresse_proprietaire>
+        <adresse_proprietaire_installation_commune xsi:nil="true" />
+      </adresses>
+    </geolocalisation>
+    <enum_consentement_formulaire_id>0</enum_consentement_formulaire_id>
+    <enum_commanditaire_id>1</enum_commanditaire_id>
+    <horodatage_historisation>2026-11-05T14:51:31.168124+01:00</horodatage_historisation>
+  </Administratif>
+  <Logement>
+    <caracteristique_generale>
+      <annee_construction>1945</annee_construction>
+      <enum_periode_construction_id>1</enum_periode_construction_id>
+      <enum_methode_application_dpe_log_id>2</enum_methode_application_dpe_log_id>
+      <enum_calcul_echantillonnage_id>1</enum_calcul_echantillonnage_id>
+      <surface_habitable_logement>30.110000610351564</surface_habitable_logement>
+      <nombre_niveau_logement>1</nombre_niveau_logement>
+      <hsp>2.75</hsp>
+    </caracteristique_generale>
+    <meteo>
+      <enum_zone_climatique_id>3</enum_zone_climatique_id>
+      <altitude>211.86</altitude>
+      <enum_classe_altitude_id>1</enum_classe_altitude_id>
+      <batiment_materiaux_anciens>1</batiment_materiaux_anciens>
+    </meteo>
+    <enveloppe>
+      <inertie>
+        <inertie_plancher_bas_lourd>1</inertie_plancher_bas_lourd>
+        <inertie_plancher_haut_lourd>1</inertie_plancher_haut_lourd>
+        <inertie_paroi_verticale_lourd>1</inertie_paroi_verticale_lourd>
+        <enum_classe_inertie_id>1</enum_classe_inertie_id>
+      </inertie>
+      <mur_collection>
+        <mur>
+          <donnee_entree>
+            <description>Mur exterieur O</description>
+            <reference>mur0</reference>
+            <tv_coef_reduction_deperdition_id>1</tv_coef_reduction_deperdition_id>
+            <enum_type_adjacence_id>1</enum_type_adjacence_id>
+            <enum_orientation_id>4</enum_orientation_id>
+            <surface_paroi_totale>18.92</surface_paroi_totale>
+            <surface_paroi_opaque>13.567999999999998</surface_paroi_opaque>
+            <paroi_lourde>1</paroi_lourde>
+            <tv_umur0_id>15</tv_umur0_id>
+            <epaisseur_structure>50</epaisseur_structure>
+            <enum_materiaux_structure_mur_id>3</enum_materiaux_structure_mur_id>
+            <enum_methode_saisie_u0_id>2</enum_methode_saisie_u0_id>
+            <enduit_isolant_paroi_ancienne>0</enduit_isolant_paroi_ancienne>
+            <enum_type_doublage_id>2</enum_type_doublage_id>
+            <enum_type_isolation_id>2</enum_type_isolation_id>
+            <enum_methode_saisie_u_id>1</enum_methode_saisie_u_id>
+          </donnee_entree>
+          <donnee_intermediaire>
+            <b>1</b>
+            <umur>1.9</umur>
+            <umur0>1.9</umur0>
+          </donnee_intermediaire>
+        </mur>
+        <mur>
+          <donnee_entree>
+            <description>Mur commun </description>
+            <reference>mur1</reference>
+            <tv_coef_reduction_deperdition_id>28</tv_coef_reduction_deperdition_id>
+            <surface_aiu>7.37</surface_aiu>
+            <surface_aue>8.58</surface_aue>
+            <enum_cfg_isolation_lnc_id>4</enum_cfg_isolation_lnc_id>
+            <enum_type_adjacence_id>15</enum_type_adjacence_id>
+            <enum_orientation_id>4</enum_orientation_id>
+            <surface_paroi_totale>7.37</surface_paroi_totale>
+            <surface_paroi_opaque>5.432</surface_paroi_opaque>
+            <paroi_lourde>0</paroi_lourde>
+            <tv_umur0_id>1</tv_umur0_id>
+            <enum_materiaux_structure_mur_id>1</enum_materiaux_structure_mur_id>
+            <enum_methode_saisie_u0_id>1</enum_methode_saisie_u0_id>
+            <enduit_isolant_paroi_ancienne>0</enduit_isolant_paroi_ancienne>
+            <enum_type_doublage_id>5</enum_type_doublage_id>
+            <enum_type_isolation_id>3</enum_type_isolation_id>
+            <enum_periode_isolation_id>9</enum_periode_isolation_id>
+            <tv_umur_id>44</tv_umur_id>
+            <enum_methode_saisie_u_id>7</enum_methode_saisie_u_id>
+          </donnee_entree>
+          <donnee_intermediaire>
+            <b>0.9</b>
+            <umur>0.23</umur>
+            <umur0>2.5</umur0>
+          </donnee_intermediaire>
+        </mur>
+      </mur_collection>
+      <plancher_bas_collection />
+      <plancher_haut_collection />
+      <baie_vitree_collection>
+        <baie_vitree>
+          <donnee_entree>
+            <description>Fenetre </description>
+            <reference>fen0</reference>
+            <reference_paroi>mur0</reference_paroi>
+            <tv_coef_reduction_deperdition_id>1</tv_coef_reduction_deperdition_id>
+            <enum_type_adjacence_id>1</enum_type_adjacence_id>
+            <surface_totale_baie>5.3519999999999992</surface_totale_baie>
+            <nb_baie>2</nb_baie>
+            <tv_ug_id>2</tv_ug_id>
+            <enum_type_vitrage_id>2</enum_type_vitrage_id>
+            <enum_inclinaison_vitrage_id>3</enum_inclinaison_vitrage_id>
+            <enum_type_gaz_lame_id>1</enum_type_gaz_lame_id>
+            <epaisseur_lame>6</epaisseur_lame>
+            <vitrage_vir>0</vitrage_vir>
+            <enum_methode_saisie_perf_vitrage_id>1</enum_methode_saisie_perf_vitrage_id>
+            <tv_uw_id>552</tv_uw_id>
+            <enum_type_materiaux_menuiserie_id>3</enum_type_materiaux_menuiserie_id>
+            <enum_type_baie_id>4</enum_type_baie_id>
+            <double_fenetre>0</double_fenetre>
+            <tv_deltar_id>3</tv_deltar_id>
+            <tv_ujn_id>145</tv_ujn_id>
+            <enum_type_fermeture_id>4</enum_type_fermeture_id>
+            <presence_protection_solaire_hors_fermeture>0</presence_protection_solaire_hors_fermeture>
+            <presence_retour_isolation>0</presence_retour_isolation>
+            <presence_joint>1</presence_joint>
+            <enum_type_pose_id>3</enum_type_pose_id>
+            <largeur_dormant>5</largeur_dormant>
+            <tv_sw_id>90</tv_sw_id>
+            <enum_orientation_id>4</enum_orientation_id>
+            <tv_coef_masque_proche_id>19</tv_coef_masque_proche_id>
+            <masque_lointain_non_homogene_collection xsi:nil="true" />
+          </donnee_entree>
+          <donnee_intermediaire>
+            <b>1</b>
+            <ug>3.3</ug>
+            <uw>3.4</uw>
+            <ujn>2.7</ujn>
+            <u_menuiserie>2.7</u_menuiserie>
+            <sw>0.47</sw>
+            <fe1>1</fe1>
+            <fe2>1</fe2>
+          </donnee_intermediaire>
+          <baie_vitree_double_fenetre xsi:nil="true" />
+        </baie_vitree>
+      </baie_vitree_collection>
+      <porte_collection>
+        <porte>
+          <donnee_entree>
+            <description>Porte d'entrée </description>
+            <reference>porte0</reference>
+            <reference_paroi>mur1</reference_paroi>
+            <enum_cfg_isolation_lnc_id>4</enum_cfg_isolation_lnc_id>
+            <enum_type_adjacence_id>15</enum_type_adjacence_id>
+            <tv_coef_reduction_deperdition_id>28</tv_coef_reduction_deperdition_id>
+            <surface_aiu>7.37</surface_aiu>
+            <surface_aue>8.58</surface_aue>
+            <surface_porte>1.938</surface_porte>
+            <tv_uporte_id>1</tv_uporte_id>
+            <enum_methode_saisie_uporte_id>1</enum_methode_saisie_uporte_id>
+            <enum_type_porte_id>1</enum_type_porte_id>
+            <nb_porte>1</nb_porte>
+            <largeur_dormant>5</largeur_dormant>
+            <presence_retour_isolation>0</presence_retour_isolation>
+            <presence_joint>0</presence_joint>
+            <enum_type_pose_id>2</enum_type_pose_id>
+          </donnee_entree>
+          <donnee_intermediaire>
+            <uporte>3.5</uporte>
+            <b>0.9</b>
+          </donnee_intermediaire>
+        </porte>
+      </porte_collection>
+      <ets_collection />
+      <pont_thermique_collection>
+        <pont_thermique>
+          <donnee_entree>
+            <description>fen0 / mur0</description>
+            <reference>58ee26f8-4582-4e38-a785-354f32868fed</reference>
+            <reference_1>fen0</reference_1>
+            <reference_2>mur0</reference_2>
+            <tv_pont_thermique_id>73</tv_pont_thermique_id>
+            <pourcentage_valeur_pont_thermique>1</pourcentage_valeur_pont_thermique>
+            <l>13.72</l>
+            <enum_methode_saisie_pont_thermique_id>1</enum_methode_saisie_pont_thermique_id>
+            <enum_type_liaison_id>5</enum_type_liaison_id>
+          </donnee_entree>
+          <donnee_intermediaire>
+            <k>0.31</k>
+          </donnee_intermediaire>
+        </pont_thermique>
+      </pont_thermique_collection>
+    </enveloppe>
+    <ventilation_collection>
+      <ventilation>
+        <donnee_entree>
+          <surface_ventile>30.11</surface_ventile>
+          <description xsi:nil="true" />
+          <reference>vent0</reference>
+          <plusieurs_facade_exposee>0</plusieurs_facade_exposee>
+          <tv_q4pa_conv_id>12</tv_q4pa_conv_id>
+          <enum_methode_saisie_q4pa_conv_id>1</enum_methode_saisie_q4pa_conv_id>
+          <tv_debits_ventilation_id>9</tv_debits_ventilation_id>
+          <enum_type_ventilation_id>9</enum_type_ventilation_id>
+          <ventilation_post_2012>0</ventilation_post_2012>
+          <ref_produit_ventilation xsi:nil="true" />
+        </donnee_entree>
+        <donnee_intermediaire>
+          <pvent_moy>16.066696</pvent_moy>
+          <q4pa_conv>2.5</q4pa_conv>
+          <conso_auxiliaire_ventilation>140.74425696000003</conso_auxiliaire_ventilation>
+          <hperm>0.5781271406250852</hperm>
+          <hvent>11.875384</hvent>
+        </donnee_intermediaire>
+      </ventilation>
+    </ventilation_collection>
+    <climatisation_collection />
+    <production_elec_enr xsi:nil="true" />
+    <installation_ecs_collection>
+      <installation_ecs>
+        <donnee_entree>
+          <description>Système ECS (électricité)</description>
+          <reference>ecs0</reference>
+          <enum_cfg_installation_ecs_id>1</enum_cfg_installation_ecs_id>
+          <enum_type_installation_id>1</enum_type_installation_id>
+          <enum_methode_calcul_conso_id>1</enum_methode_calcul_conso_id>
+          <surface_habitable>30.11</surface_habitable>
+          <nombre_logement>1</nombre_logement>
+          <rdim>1</rdim>
+          <nombre_niveau_installation_ecs>1</nombre_niveau_installation_ecs>
+          <tv_rendement_distribution_ecs_id>2</tv_rendement_distribution_ecs_id>
+          <enum_bouclage_reseau_ecs_id>1</enum_bouclage_reseau_ecs_id>
+          <reseau_distribution_isole>0</reseau_distribution_isole>
+        </donnee_entree>
+        <donnee_intermediaire>
+          <rendement_distribution>0.87</rendement_distribution>
+          <besoin_ecs>885651.56772014992</besoin_ecs>
+          <besoin_ecs_depensier>1249401.3187480693</besoin_ecs_depensier>
+          <conso_ecs>1353.0783077243102</conso_ecs>
+          <conso_ecs_depensier>1771.1814698253661</conso_ecs_depensier>
+        </donnee_intermediaire>
+        <generateur_ecs_collection>
+          <generateur_ecs>
+            <donnee_entree>
+              <description>Chauffe-eau électrique</description>
+              <reference>ecs_mixte_237cda92-9fde-4a55-89be-2335f026384a</reference>
+              <reference_generateur_mixte xsi:nil="true" />
+              <enum_type_generateur_ecs_id>69</enum_type_generateur_ecs_id>
+              <ref_produit_generateur_ecs />
+              <enum_usage_generateur_id>2</enum_usage_generateur_id>
+              <enum_type_energie_id>1</enum_type_energie_id>
+              <enum_methode_saisie_carac_sys_id>1</enum_methode_saisie_carac_sys_id>
+              <tv_pertes_stockage_id>2</tv_pertes_stockage_id>
+              <enum_periode_installation_ecs_thermo_id>3</enum_periode_installation_ecs_thermo_id>
+              <identifiant_reseau_chaleur xsi:nil="true" />
+              <date_arrete_reseau_chaleur>2026-04-25</date_arrete_reseau_chaleur>
+              <enum_type_stockage_ecs_id>2</enum_type_stockage_ecs_id>
+              <position_volume_chauffe>1</position_volume_chauffe>
+              <volume_stockage>65</volume_stockage>
+            </donnee_entree>
+            <donnee_intermediaire>
+              <ratio_besoin_ecs>1</ratio_besoin_ecs>
+              <rendement_generation>1</rendement_generation>
+              <conso_ecs>1353.0783077243102</conso_ecs>
+              <conso_ecs_depensier>1771.1814698253661</conso_ecs_depensier>
+              <rendement_stockage>0.7523513620112856</rendement_stockage>
+            </donnee_intermediaire>
+          </generateur_ecs>
+        </generateur_ecs_collection>
+      </installation_ecs>
+    </installation_ecs_collection>
+    <installation_chauffage_collection>
+      <installation_chauffage>
+        <donnee_entree>
+          <description>Installation de chauffage sans solaire (électricité)</description>
+          <reference>chauffage0</reference>
+          <surface_chauffee>30.11</surface_chauffee>
+          <rdim>1</rdim>
+          <nombre_niveau_installation_ch>1</nombre_niveau_installation_ch>
+          <enum_cfg_installation_ch_id>1</enum_cfg_installation_ch_id>
+          <enum_type_installation_id>1</enum_type_installation_id>
+          <enum_methode_calcul_conso_id>1</enum_methode_calcul_conso_id>
+        </donnee_entree>
+        <donnee_intermediaire>
+          <besoin_ch>2047.2787917466784</besoin_ch>
+          <besoin_ch_depensier>2572.050718656572</besoin_ch_depensier>
+          <conso_ch>1875.6623261473702</conso_ch>
+          <conso_ch_depensier>2356.444395054008</conso_ch_depensier>
+        </donnee_intermediaire>
+        <emetteur_chauffage_collection>
+          <emetteur_chauffage>
+            <donnee_entree>
+              <description>Panneau rayonnant électrique NFC, NF** et NF***</description>
+              <reference>1a8bad26-525d-49c3-979a-1ee117df930f</reference>
+              <surface_chauffee>30.11</surface_chauffee>
+              <tv_rendement_emission_id>2</tv_rendement_emission_id>
+              <tv_rendement_distribution_ch_id>1</tv_rendement_distribution_ch_id>
+              <tv_rendement_regulation_id>2</tv_rendement_regulation_id>
+              <enum_type_emission_distribution_id>2</enum_type_emission_distribution_id>
+              <tv_intermittence_id>138</tv_intermittence_id>
+              <enum_equipement_intermittence_id>4</enum_equipement_intermittence_id>
+              <enum_type_regulation_id>2</enum_type_regulation_id>
+              <enum_periode_installation_emetteur_id>3</enum_periode_installation_emetteur_id>
+              <enum_type_chauffage_id>1</enum_type_chauffage_id>
+              <enum_temp_distribution_ch_id>1</enum_temp_distribution_ch_id>
+              <enum_lien_generateur_emetteur_id>1</enum_lien_generateur_emetteur_id>
+            </donnee_entree>
+            <donnee_intermediaire>
+              <i0>0.86</i0>
+              <rendement_emission>0.97</rendement_emission>
+              <rendement_distribution>1</rendement_distribution>
+              <rendement_regulation>0.99</rendement_regulation>
+            </donnee_intermediaire>
+          </emetteur_chauffage>
+        </emetteur_chauffage_collection>
+        <generateur_chauffage_collection>
+          <generateur_chauffage>
+            <donnee_entree>
+              <description>Générateur à effet joule direct</description>
+              <reference>3cccb916-b12a-4e78-9efd-3ca4889d079b</reference>
+              <ref_produit_generateur_ch />
+              <enum_type_generateur_ch_id>99</enum_type_generateur_ch_id>
+              <enum_usage_generateur_id>2</enum_usage_generateur_id>
+              <enum_type_energie_id>1</enum_type_energie_id>
+              <position_volume_chauffe>1</position_volume_chauffe>
+              <tv_rendement_generation_id>29</tv_rendement_generation_id>
+              <identifiant_reseau_chaleur xsi:nil="true" />
+              <date_arrete_reseau_chaleur>2026-04-25</date_arrete_reseau_chaleur>
+              <enum_methode_saisie_carac_sys_id>1</enum_methode_saisie_carac_sys_id>
+              <enum_lien_generateur_emetteur_id>1</enum_lien_generateur_emetteur_id>
+            </donnee_entree>
+            <donnee_intermediaire>
+              <rendement_generation>1</rendement_generation>
+              <conso_ch>1875.6623261473702</conso_ch>
+              <conso_ch_depensier>2356.444395054008</conso_ch_depensier>
+            </donnee_intermediaire>
+          </generateur_chauffage>
+        </generateur_chauffage_collection>
+      </installation_chauffage>
+    </installation_chauffage_collection>
+    <sortie>
+      <deperdition>
+        <hvent>11.875384</hvent>
+        <hperm>0.5781271406250852</hperm>
+        <deperdition_renouvellement_air>12.453511140625083</deperdition_renouvellement_air>
+        <deperdition_mur>26.904</deperdition_mur>
+        <deperdition_plancher_bas>0</deperdition_plancher_bas>
+        <deperdition_plancher_haut>0</deperdition_plancher_haut>
+        <deperdition_baie_vitree>14.451</deperdition_baie_vitree>
+        <deperdition_porte>6.105</deperdition_porte>
+        <deperdition_pont_thermique>4.253</deperdition_pont_thermique>
+        <deperdition_enveloppe>51.713000000000008</deperdition_enveloppe>
+      </deperdition>
+      <apport_et_besoin>
+        <surface_sud_equivalente>23.393592</surface_sud_equivalente>
+        <apport_solaire_fr>0</apport_solaire_fr>
+        <apport_interne_fr>0</apport_interne_fr>
+        <apport_solaire_ch>646060.07563199984</apport_solaire_ch>
+        <apport_interne_ch>958256.7803285712</apport_interne_ch>
+        <fraction_apport_gratuit_ch>0.38891391276173696</fraction_apport_gratuit_ch>
+        <fraction_apport_gratuit_depensier_ch>0.34958270824116128</fraction_apport_gratuit_depensier_ch>
+        <pertes_distribution_ecs_recup>22866.79554573888</pertes_distribution_ecs_recup>
+        <pertes_distribution_ecs_recup_depensier>32984.194814949028</pertes_distribution_ecs_recup_depensier>
+        <pertes_stockage_ecs_recup>86516.9674520548</pertes_stockage_ecs_recup>
+        <pertes_generateur_ch_recup>0</pertes_generateur_ch_recup>
+        <pertes_generateur_ch_recup_depensier>0</pertes_generateur_ch_recup_depensier>
+        <nadeq>1.3770625</nadeq>
+        <v40_ecs_journalier>77.1155</v40_ecs_journalier>
+        <v40_ecs_journalier_depensier>108.78793750000003</v40_ecs_journalier_depensier>
+        <besoin_ch>2047.2787917466784</besoin_ch>
+        <besoin_ch_depensier>2572.050718656572</besoin_ch_depensier>
+        <besoin_ecs>885.65156772015</besoin_ecs>
+        <besoin_ecs_depensier>1771.1814698253661</besoin_ecs_depensier>
+        <besoin_fr>0</besoin_fr>
+        <besoin_fr_depensier>0</besoin_fr_depensier>
+      </apport_et_besoin>
+      <ef_conso>
+        <conso_ch>1875.6623261473702</conso_ch>
+        <conso_ch_depensier>2356.444395054008</conso_ch_depensier>
+        <conso_ecs>1353.0783077243102</conso_ecs>
+        <conso_ecs_depensier>1771.1814698253661</conso_ecs_depensier>
+        <conso_eclairage>55.997373599999992</conso_eclairage>
+        <conso_auxiliaire_generation_ch>0</conso_auxiliaire_generation_ch>
+        <conso_auxiliaire_generation_ch_depensier>0</conso_auxiliaire_generation_ch_depensier>
+        <conso_auxiliaire_distribution_ch>0</conso_auxiliaire_distribution_ch>
+        <conso_auxiliaire_generation_ecs>0</conso_auxiliaire_generation_ecs>
+        <conso_auxiliaire_generation_ecs_depensier>0</conso_auxiliaire_generation_ecs_depensier>
+        <conso_auxiliaire_distribution_ecs>0</conso_auxiliaire_distribution_ecs>
+        <conso_auxiliaire_ventilation>140.74425696000003</conso_auxiliaire_ventilation>
+        <conso_totale_auxiliaire>140.74425696000003</conso_totale_auxiliaire>
+        <conso_fr>0</conso_fr>
+        <conso_fr_depensier>0</conso_fr_depensier>
+        <conso_5_usages>3425.4822644316808</conso_5_usages>
+        <conso_5_usages_m2>113.76560160849157</conso_5_usages_m2>
+      </ef_conso>
+      <ep_conso>
+        <ep_conso_ch>3563.758419680004</ep_conso_ch>
+        <ep_conso_ch_depensier>4477.2443506026136</ep_conso_ch_depensier>
+        <ep_conso_ecs>2570.8487846761888</ep_conso_ecs>
+        <ep_conso_ecs_depensier>3365.2447926681952</ep_conso_ecs_depensier>
+        <ep_conso_eclairage>106.39500983999998</ep_conso_eclairage>
+        <ep_conso_auxiliaire_generation_ch>0</ep_conso_auxiliaire_generation_ch>
+        <ep_conso_auxiliaire_generation_ch_depensier>0</ep_conso_auxiliaire_generation_ch_depensier>
+        <ep_conso_auxiliaire_distribution_ch>0</ep_conso_auxiliaire_distribution_ch>
+        <ep_conso_auxiliaire_generation_ecs>0</ep_conso_auxiliaire_generation_ecs>
+        <ep_conso_auxiliaire_generation_ecs_depensier>0</ep_conso_auxiliaire_generation_ecs_depensier>
+        <ep_conso_auxiliaire_distribution_ecs>0</ep_conso_auxiliaire_distribution_ecs>
+        <ep_conso_auxiliaire_ventilation>267.41408822400008</ep_conso_auxiliaire_ventilation>
+        <ep_conso_totale_auxiliaire>267.41408822400008</ep_conso_totale_auxiliaire>
+        <ep_conso_fr>0</ep_conso_fr>
+        <ep_conso_fr_depensier>0</ep_conso_fr_depensier>
+        <ep_conso_5_usages>6508.4163024201928</ep_conso_5_usages>
+        <ep_conso_5_usages_m2>216.15464305613392</ep_conso_5_usages_m2>
+        <classe_bilan_dpe>D</classe_bilan_dpe>
+      </ep_conso>
+      <emission_ges>
+        <emission_ges_ch>148.17732376564227</emission_ges_ch>
+        <emission_ges_ch_depensier>186.15910720926662</emission_ges_ch_depensier>
+        <emission_ges_ecs>87.95009000208016</emission_ges_ecs>
+        <emission_ges_ecs_depensier>115.12679290771485</emission_ges_ecs_depensier>
+        <emission_ges_eclairage>3.8638187784</emission_ges_eclairage>
+        <emission_ges_auxiliaire_generation_ch>0</emission_ges_auxiliaire_generation_ch>
+        <emission_ges_auxiliaire_generation_ch_depensier>0</emission_ges_auxiliaire_generation_ch_depensier>
+        <emission_ges_auxiliaire_distribution_ch>0</emission_ges_auxiliaire_distribution_ch>
+        <emission_ges_auxiliaire_generation_ecs>0</emission_ges_auxiliaire_generation_ecs>
+        <emission_ges_auxiliaire_generation_ecs_depensier>0</emission_ges_auxiliaire_generation_ecs_depensier>
+        <emission_ges_auxiliaire_distribution_ecs>0</emission_ges_auxiliaire_distribution_ecs>
+        <emission_ges_auxiliaire_ventilation>9.00763244544</emission_ges_auxiliaire_ventilation>
+        <emission_ges_totale_auxiliaire>9.00763244544</emission_ges_totale_auxiliaire>
+        <emission_ges_fr>0</emission_ges_fr>
+        <emission_ges_fr_depensier>0</emission_ges_fr_depensier>
+        <emission_ges_5_usages>249.0097</emission_ges_5_usages>
+        <emission_ges_5_usages_m2>8.27</emission_ges_5_usages_m2>
+        <classe_emission_ges>B</classe_emission_ges>
+      </emission_ges>
+      <cout>
+        <cout_ch>442</cout_ch>
+        <cout_ch_depensier>533</cout_ch_depensier>
+        <cout_ecs>319</cout_ecs>
+        <cout_ecs_depensier>400</cout_ecs_depensier>
+        <cout_eclairage>13</cout_eclairage>
+        <cout_auxiliaire_generation_ch>0</cout_auxiliaire_generation_ch>
+        <cout_auxiliaire_generation_ch_depensier>0</cout_auxiliaire_generation_ch_depensier>
+        <cout_auxiliaire_distribution_ch>0</cout_auxiliaire_distribution_ch>
+        <cout_auxiliaire_generation_ecs>0</cout_auxiliaire_generation_ecs>
+        <cout_auxiliaire_generation_ecs_depensier>0</cout_auxiliaire_generation_ecs_depensier>
+        <cout_auxiliaire_distribution_ecs>0</cout_auxiliaire_distribution_ecs>
+        <cout_auxiliaire_ventilation>33</cout_auxiliaire_ventilation>
+        <cout_total_auxiliaire>33</cout_total_auxiliaire>
+        <cout_fr>0</cout_fr>
+        <cout_fr_depensier>0</cout_fr_depensier>
+        <cout_5_usages>807</cout_5_usages>
+      </cout>
+      <production_electricite>
+        <production_pv>0</production_pv>
+        <conso_elec_ac>0</conso_elec_ac>
+        <conso_elec_ac_ch>0</conso_elec_ac_ch>
+        <conso_elec_ac_ecs>0</conso_elec_ac_ecs>
+        <conso_elec_ac_fr>0</conso_elec_ac_fr>
+        <conso_elec_ac_eclairage>0</conso_elec_ac_eclairage>
+        <conso_elec_ac_auxiliaire>0</conso_elec_ac_auxiliaire>
+        <conso_elec_ac_autre_usage>0</conso_elec_ac_autre_usage>
+      </production_electricite>
+      <sortie_par_energie_collection>
+        <sortie_par_energie>
+          <enum_type_energie_id>1</enum_type_energie_id>
+          <conso_ch>1875.6623261473702</conso_ch>
+          <conso_ecs>1353.0783077243102</conso_ecs>
+          <conso_5_usages>3425.4822644316808</conso_5_usages>
+          <emission_ges_ch>148.17732376564227</emission_ges_ch>
+          <emission_ges_ecs>87.95009000208016</emission_ges_ecs>
+          <emission_ges_5_usages>248.99886499156243</emission_ges_5_usages>
+          <cout_ch>442</cout_ch>
+          <cout_ecs>319</cout_ecs>
+          <cout_5_usages>807.0946342871592</cout_5_usages>
+        </sortie_par_energie>
+      </sortie_par_energie_collection>
+      <confort_ete>
+        <protection_solaire_exterieure>0</protection_solaire_exterieure>
+        <aspect_traversant>0</aspect_traversant>
+        <brasseur_air>0</brasseur_air>
+        <inertie_lourde>1</inertie_lourde>
+        <enum_indicateur_confort_ete_id>2</enum_indicateur_confort_ete_id>
+      </confort_ete>
+      <qualite_isolation>
+        <ubat>1.967021681247623</ubat>
+        <qualite_isol_enveloppe>4</qualite_isol_enveloppe>
+        <qualite_isol_mur>4</qualite_isol_mur>
+        <qualite_isol_menuiserie>3</qualite_isol_menuiserie>
+      </qualite_isolation>
+    </sortie>
+  </Logement>
+</Dpe>

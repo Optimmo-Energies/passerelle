@@ -407,8 +407,8 @@ def show_diag_setup_dialog(
     """
     if body is None:
         body = (
-            "La passerelle n'a trouvé ni LICIEL Diagnostics ni ADN "
-            "Evaluation sur ce poste.\n\nUn logiciel de diagnostic est "
+            "La passerelle n'a trouvé ni LICIEL Diagnostics, ni ADN "
+            "Evaluation, ni EXPERTEC Pro sur ce poste.\n\nUn logiciel de diagnostic est "
             "nécessaire pour transmettre vos DPE. S'il est installé à un "
             "emplacement personnalisé, indiquez le dossier où il se trouve."
         )
@@ -459,9 +459,10 @@ def show_diag_setup_dialog(
         if found is None:
             status.config(
                 text=(
-                    "Dossier non reconnu comme LICIEL ou Analys'immo.\n"
+                    "Dossier non reconnu comme LICIEL, Analys'immo ou EXPERTEC.\n"
                     "Sélectionnez le dossier racine du logiciel "
-                    "(ex. C:\\LICIEL_Diagnostics ou C:\\ADN_Evaluation), "
+                    "(ex. C:\\LICIEL_Diagnostics, C:\\ADN_Evaluation ou "
+                    "C:\\OfficeExpert.NET), "
                     "ou le dossier dans lequel LICIEL enregistre vos dossiers."
                 ),
                 fg=C_ERROR,

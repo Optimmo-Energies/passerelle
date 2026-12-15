@@ -322,6 +322,54 @@ def send_adn_dpe(summary: dict, payload: dict, cfg: dict,
     return _deliver(zip_data, filename, summary, cfg)
 
 
+def _build_expertec_zip(summary: dict, dpe: dict, ademe: tuple[str, bytes]) -> bytes:
+    """
+    Archive d'un DPE EXPERTEC. `DPE_ADEME/` porte le XML au modèle officiel,
+    au même emplacement que pour LICIEL et Analys'immo ; `EXPERTEC/` conserve
+    les deux blocs JSON d'origine. `liciel_summary.json` est le nom du résumé
+    que l'ingestion lit aujourd'hui.
+    """
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr(f"DPE_ADEME/{ademe[0]}", ademe[1])
+        blob = json.dumps(summary, ensure_ascii=False, indent=2, default=str)
+        z.writestr("summary.json", blob)
+        z.writestr("liciel_summary.json", blob)
+        for bloc in ("administratif", "logement"):
+            z.writestr(f"EXPERTEC/{bloc}.json",
+                       json.dumps(dpe[bloc], ensure_ascii=False, default=str))
+    return buf.getvalue()
+
+
+def send_expertec_dpe(dpe: dict, cfg: dict) -> str:
+    """
+    Transmet à Opticheck un DPE réalisé sous EXPERTEC Pro.
+
+    `dpe` provient de `expertec.read_dpe` (résumé et blocs de la dernière
+    sauvegarde). Retourne un message de statut destiné à l'utilisateur.
+    """
+    import ademe_expertec
+
+    summary = dpe["summary"]
+    if not summary.get("calcul_effectue", True):
+        raise ValueError(
+            f"Le DPE {summary.get('dossier')} n'a pas de résultat de calcul. "
+            "Ouvrez la mission dans EXPERTEC, lancez le calcul, puis réessayez.")
+    data, rapport = ademe_expertec.build(dpe["administratif"], dpe["logement"])
+    ident = summary["expertec"]["id_sauvegarde"]
+    ademe = (f"expertec_{_slug(summary['dossier'])}_{ident}.xml", data)
+    summary = {**summary,
+               "xml_ademe_joint": True,
+               # « reconstruit_expertec » : XML au modèle officiel généré
+               # depuis la sauvegarde EXPERTEC, avant ou après publication.
+               "xml_ademe_source": "reconstruit_expertec",
+               "xml_ademe_rapport": rapport}
+    zip_data = _build_expertec_zip(summary, dpe, ademe)
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    filename = f"DPE_EXPERTEC_{_slug(summary['dossier'])}_{timestamp}.zip"
+    return _deliver(zip_data, filename, summary, cfg)
+
+
 def _slug(value: str) -> str:
     """Nom de fichier sûr à partir d'une référence de dossier."""
     return re.sub(r"[^A-Za-z0-9._-]+", "-", str(value)).strip("-") or "dossier"

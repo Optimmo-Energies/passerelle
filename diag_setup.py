@@ -1,6 +1,7 @@
 """
-Détection du logiciel de diagnostic installé (LICIEL ou ADN Evaluation /
-Analysimo) et identification assistée de son dossier quand aucun n'est trouvé.
+Détection du logiciel de diagnostic installé (LICIEL, ADN Evaluation /
+Analysimo ou EXPERTEC Pro) et identification assistée de son dossier quand
+aucun n'est trouvé.
 
 - LICIEL  : dossier racine contenant les dossiers annuels « Dossiers_AAAA »
             et/ou la table société « DATA_SOCIETE_XML » → stocké dans
@@ -11,6 +12,10 @@ Analysimo) et identification assistée de son dossier quand aucun n'est trouvé.
             « sd.config » → stocké dans cfg["adn_root"]. Le moteur de base
             (SQL Server, LocalDB ou fichier .sdf) est déterminé ensuite par
             `adn_db`, d'après sd.config.
+
+- EXPERTEC Pro : dossier d'installation d'Office Expert, reconnu à
+            « Applications\\Expertec2008.exe » ou « Database\\Expertec.mdb »
+            → stocké dans cfg["expertec_root"].
 
 Historique : les versions antérieures ne reconnaissaient Analys'immo qu'à la
 présence d'un fichier « ADN_DIAG.sdf », ce qui excluait toutes les
@@ -61,9 +66,20 @@ def adn_present(cfg_or_path) -> bool:
     return adn_db.find_adn_root(path) is not None
 
 
+def expertec_present(cfg: dict) -> bool:
+    """EXPERTEC Pro est exploitable si son dossier d'installation est identifiable."""
+    import expertec_db  # noqa: PLC0415
+
+    return expertec_db.find_root(cfg.get("expertec_root", "")) is not None
+
+
 def any_source_present(cfg: dict) -> bool:
     """Vrai si au moins un logiciel de diagnostic reconnu est disponible."""
-    return liciel_present(cfg.get("liciel_root", "")) or adn_present(cfg)
+    return (
+        liciel_present(cfg.get("liciel_root", ""))
+        or adn_present(cfg)
+        or expertec_present(cfg)
+    )
 
 
 def _looks_like_liciel(d: Path) -> bool:
@@ -137,6 +153,7 @@ def classify_dir(path: str) -> tuple[str, str] | None:
     Retourne (source, valeur) :
       - ("liciel", <racine LICIEL>)         → à stocker dans liciel_root
       - ("adn",    <racine d'installation>)  → à stocker dans adn_root
+      - ("expertec", <racine d'installation>) → à stocker dans expertec_root
     Retourne None si le dossier ne correspond à aucun logiciel reconnu.
     """
     import adn_db  # noqa: PLC0415
@@ -145,7 +162,14 @@ def classify_dir(path: str) -> tuple[str, str] | None:
     if not root.is_dir():
         return None
 
-    # LICIEL en premier : reconnaissance immédiate et sans coût.
+    # EXPERTEC : reconnu à ses fichiers, dans le dossier choisi ou juste dessous.
+    import expertec_db  # noqa: PLC0415
+
+    for candidate in (root, *sorted(p for p in root.glob("*") if p.is_dir())):
+        if expertec_db.is_expertec_root(str(candidate)):
+            return ("expertec", str(candidate))
+
+    # LICIEL ensuite : reconnaissance immédiate et sans coût.
     if _looks_like_liciel(root):
         return ("liciel", normalize_liciel_root(str(root)))
     for child in root.glob("*"):
@@ -176,4 +200,5 @@ def classify_dir(path: str) -> tuple[str, str] | None:
 SOURCE_LABELS = {
     "liciel": "LICIEL Diagnostics",
     "adn": "Analys'immo (ADN)",
+    "expertec": "EXPERTEC Pro",
 }

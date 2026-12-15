@@ -14,6 +14,7 @@ import liciel
 import recap
 import send
 import startup
+import tray_expertec
 import tray_pin
 import updater
 import watcher
@@ -38,6 +39,8 @@ def _apply_source(cfg: dict, picked: tuple[str, str]) -> None:
             cfg["analysimo_sdf"] = value
         else:
             cfg["adn_root"] = value
+    elif source == "expertec":
+        cfg["expertec_root"] = value
 
 
 def _stop_watch() -> None:
@@ -95,6 +98,10 @@ def _liciel_ready(cfg: dict) -> bool:
 def _adn_ready(cfg: dict) -> bool:
     """Analys'immo est installé et sa base est atteignable."""
     return diag_setup.adn_present(cfg)
+
+
+def _expertec_ready(cfg: dict) -> bool:
+    return diag_setup.expertec_present(cfg)
 
 
 def _get_dossier_label(cfg: dict) -> str:
@@ -170,6 +177,8 @@ def _status_label(cfg: dict) -> str:
         return _get_dossier_label(cfg)
     if _adn_ready(cfg):
         return _adn_dossier_label(cfg)
+    if _expertec_ready(cfg):
+        return tray_expertec.STATUS_LABEL
     return "Aucun logiciel de diagnostic configuré"
 
 
@@ -691,7 +700,7 @@ def _on_configure_diag(icon: pystray.Icon, cfg: dict) -> None:
         heading="Logiciel de diagnostic",
         body=(
             "Sélectionnez le dossier racine de votre logiciel de diagnostic "
-            "(LICIEL Diagnostics ou Analys'immo). La passerelle s'y "
+            "(LICIEL Diagnostics, Analys'immo ou EXPERTEC Pro). La passerelle s'y "
             "connectera pour transmettre vos DPE."
         ),
     )
@@ -820,11 +829,13 @@ def _is_logged_in(cfg: dict) -> bool:
 def _source_menu_items(cfg: dict) -> list:
     """
     Actions de transmission, une paire par logiciel de diagnostic présent.
-    Les deux peuvent cohabiter sur un même poste : le libellé précise alors
+    Plusieurs peuvent cohabiter sur un même poste : le libellé précise alors
     l'origine du DPE pour lever l'ambiguïté.
     """
     mode_label = "[DÉMO] " if cfg.get("demo_mode") else ""
     liciel_ok, adn_ok = _liciel_ready(cfg), _adn_ready(cfg)
+    expertec_ok = _expertec_ready(cfg)
+    plusieurs = liciel_ok + adn_ok + expertec_ok > 1
     items: list = []
 
     def entry(label, target):
@@ -837,16 +848,31 @@ def _source_menu_items(cfg: dict) -> list:
         )
 
     if liciel_ok:
-        suffixe = " (LICIEL)" if adn_ok else ""
+        suffixe = " (LICIEL)" if plusieurs else ""
         items += [
             entry(f"{mode_label}Envoyer le dernier dossier{suffixe}", _on_send),
             entry(f"{mode_label}Choisir les dossiers à envoyer…{suffixe}", _on_select),
         ]
     if adn_ok:
-        suffixe = " (Analys'immo)" if liciel_ok else ""
+        suffixe = " (Analys'immo)" if plusieurs else ""
         items += [
             entry(f"{mode_label}Envoyer le dernier DPE{suffixe}", _on_send_adn),
             entry(f"{mode_label}Choisir les DPE à envoyer…{suffixe}", _on_select_adn),
+        ]
+    if expertec_ok:
+        suffixe = " (EXPERTEC)" if plusieurs else ""
+        outils = tray_expertec.Outils(
+            _set_alert, _ensure_authenticated, _propose_reconnect, _envoi
+        )
+        items += [
+            entry(
+                f"{mode_label}Envoyer le dernier DPE{suffixe}",
+                lambda icon, cfg: tray_expertec.on_send(icon, cfg, outils),
+            ),
+            entry(
+                f"{mode_label}Choisir les DPE à envoyer…{suffixe}",
+                lambda icon, cfg: tray_expertec.on_select(icon, cfg, outils),
+            ),
         ]
     return items
 

@@ -22,6 +22,9 @@ DEFAULTS = {
     # Ancien réglage : chemin direct d'une base ADN_DIAG.sdf. Conservé en
     # repli pour les installations d'évaluation en SQL Server Compact.
     "analysimo_sdf": "",
+    # EXPERTEC Pro (Office Expert) : dossier d'installation. Laissé vide →
+    # emplacement standard (C:\\OfficeExpert.NET).
+    "expertec_root": "",
     "reminder_debounce_seconds": 120,  # délai après dernière modif XML avant rappel
     # Intervalle de sondage de la base Analys'immo pour le rappel de
     # transmission (aucun fichier à surveiller : ADN écrit en base).
