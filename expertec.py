@@ -60,11 +60,15 @@ def _adresse(administratif: dict) -> str:
 
 
 def calcul_effectue(logement: dict) -> bool:
-    """Vrai si le DPE porte un résultat de calcul (consommation non nulle)."""
-    conso = ((logement.get("sortie") or {}).get("ep_conso") or {}).get(
-        "ep_conso_5_usages_m2"
-    )
-    return bool(conso)
+    """
+    Vrai si le DPE porte un résultat de calcul exploitable : une consommation
+    et des déperditions d'enveloppe non nulles (une mission sans paroi saisie
+    a une consommation mais aucune déperdition).
+    """
+    sortie = logement.get("sortie") or {}
+    conso = (sortie.get("ep_conso") or {}).get("ep_conso_5_usages_m2")
+    deperdition = (sortie.get("deperdition") or {}).get("deperdition_enveloppe")
+    return bool(conso) and bool(deperdition) and deperdition > 0
 
 
 def parse_dpe_summary(ligne: dict, numero_ademe: str = "") -> dict:

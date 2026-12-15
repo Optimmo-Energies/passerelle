@@ -180,6 +180,11 @@ class TestResume(unittest.TestCase):
         self.assertEqual(resume["classe_energie"], "—")
         self.assertEqual(resume["adresse"], "—")
 
+    def test_mission_sans_paroi_non_exploitable(self):
+        logement = self.blocs["logement"]
+        logement["sortie"]["deperdition"]["deperdition_enveloppe"] = 0.0
+        self.assertFalse(expertec.calcul_effectue(logement))
+
     def test_liste_des_dpe_recents(self):
         index = [_ligne(9, 2), _ligne(8, 1), _ligne(7, 2)]
         with mock.patch.object(

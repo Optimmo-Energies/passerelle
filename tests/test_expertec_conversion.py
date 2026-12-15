@@ -28,9 +28,12 @@ def _meme_valeur(a: str | None, b: str | None) -> bool:
     if a is None or b is None:
         return a is b
     try:
-        return abs(float(a) - float(b)) <= 1e-9 * max(1.0, abs(float(b)))
+        proches = abs(float(a) - float(b)) <= 1e-9 * max(1.0, abs(float(b)))
     except ValueError:
         return a == b
+    # Même forme d'écriture : « 3 » et « 3.0 » ne sont pas équivalents pour
+    # un lecteur qui attend un entier.
+    return proches and ("." in a) == ("." in b)
 
 
 class TestConversionExpertec(unittest.TestCase):
@@ -71,6 +74,15 @@ class TestConversionExpertec(unittest.TestCase):
         )
         appel = obtenu.findtext(".//adresse_bien/ban_date_appel")
         self.assertRegex(appel, r"^\d{4}-\d{2}-\d{2}$")
+
+    def test_nombre_entier_sans_decimale(self):
+        s = copy.deepcopy(self.sauvegarde)
+        general = s["logement"]["caracteristique_generale"]
+        general["nombre_niveau_logement"] = 3.0
+        general["hsp"] = 2.75
+        obtenu, _ = self._convertir(s)
+        self.assertEqual(obtenu.findtext(".//nombre_niveau_logement"), "3")
+        self.assertEqual(obtenu.findtext(".//caracteristique_generale/hsp"), "2.75")
 
     def test_type_ban_traduit(self):
         s = copy.deepcopy(self.sauvegarde)

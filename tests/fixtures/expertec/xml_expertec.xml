@@ -50,8 +50,8 @@
           <ban_city>Paris</ban_city>
           <ban_type>housenumber</ban_type>
           <ban_score>0.9</ban_score>
-          <ban_x>652000.0</ban_x>
-          <ban_y>6862000.0</ban_y>
+          <ban_x>652000</ban_x>
+          <ban_y>6862000</ban_y>
           <compl_nom_residence xsi:nil="true" />
           <compl_ref_batiment />
           <compl_etage_appartement>3</compl_etage_appartement>
@@ -75,8 +75,8 @@
           <ban_city>Paris</ban_city>
           <ban_type>housenumber</ban_type>
           <ban_score>0.9</ban_score>
-          <ban_x>652000.0</ban_x>
-          <ban_y>6862000.0</ban_y>
+          <ban_x>652000</ban_x>
+          <ban_y>6862000</ban_y>
           <compl_nom_residence xsi:nil="true" />
           <compl_ref_batiment xsi:nil="true" />
           <compl_ref_cage_escalier xsi:nil="true" />

@@ -353,8 +353,9 @@ def send_expertec_dpe(dpe: dict, cfg: dict) -> str:
     summary = dpe["summary"]
     if not summary.get("calcul_effectue", True):
         raise ValueError(
-            f"Le DPE {summary.get('dossier')} n'a pas de résultat de calcul. "
-            "Ouvrez la mission dans EXPERTEC, lancez le calcul, puis réessayez.")
+            f"Le DPE {summary.get('dossier')} n'a pas de résultat de calcul complet. "
+            "Ouvrez la mission dans EXPERTEC, vérifiez la saisie de l'enveloppe, "
+            "lancez le calcul, puis réessayez.")
     data, rapport = ademe_expertec.build(dpe["administratif"], dpe["logement"])
     ident = summary["expertec"]["id_sauvegarde"]
     ademe = (f"expertec_{_slug(summary['dossier'])}_{ident}.xml", data)

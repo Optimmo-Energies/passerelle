@@ -48,6 +48,13 @@ def _est_date(cle: str) -> bool:
     return cle.startswith("date_") or cle.endswith("_date_appel")
 
 
+def _nombre(valeur: float) -> str:
+    """Nombre au format d'EXPERTEC : sans décimale quand la valeur est entière."""
+    if valeur.is_integer() and abs(valeur) < 1e15:
+        return str(int(valeur))
+    return repr(valeur)
+
+
 def _texte(cle: str, valeur, rapport: dict) -> str | None:
     """
     Texte XML d'une valeur simple, ou None quand elle n'a pas de traduction
@@ -62,7 +69,7 @@ def _texte(cle: str, valeur, rapport: dict) -> str | None:
     if isinstance(valeur, bool):
         return "true" if valeur else "false"
     if isinstance(valeur, float):
-        return repr(valeur)
+        return _nombre(valeur)
     texte = str(valeur)
     return texte[:10] if _est_date(cle) else texte
 
