@@ -1,6 +1,6 @@
 {
-    "notes": "LICIEL : bouton Chercher dans tous les dossiers pour retrouver un dossier au-dela des 30 plus recents ; les dossiers ranges dans un sous-dossier au nom libre (ex. 2026) sont detectes.",
+    "notes": "EXPERTEC Pro : les DPE calcules dans EXPERTEC peuvent etre transmis, publies a l'ADEME ou non.",
     "url": "https://github.com/Optimmo-Energies/passerelle/releases/latest/download/PasserelleOptimmo.exe",
-    "version": "1.9.11",
-    "sha256": "feed56a01cecba08a3bb971897cf5b2013a0b816e1dbb0317997c95a0c80d5b2"
+    "version": "1.9.12",
+    "sha256": "39023b5cd7092de1934c4f930d6d6892cb821f65cac2e2e80132a77bc9593e68"
 }
