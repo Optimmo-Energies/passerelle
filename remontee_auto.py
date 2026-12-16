@@ -1,7 +1,7 @@
 """
 Remontée automatique des DPE publiés à l'ADEME (EXPERTEC Pro et LICIEL).
 
-Au démarrage de la Passerelle puis une fois par jour, les DPE publiés depuis
+Au démarrage de la Passerelle puis toutes les 12 heures, les DPE publiés depuis
 l'installation et pas encore transmis sont envoyés à Opticheck sans action du
 diagnostiqueur. Un registre local retient, par dossier, le n° ADEME déjà
 transmis : un DPE republié sous un nouveau numéro repart, un DPE déjà envoyé
@@ -242,4 +242,4 @@ class Planificateur:
                 executer(self._cfg, self._icon)
             except Exception as e:
                 recap._log(f"remontée auto : erreur inattendue {e!r}")
-            attente = max(1, float(self._cfg.get("remontee_auto_heures", 24))) * 3600
+            attente = max(1, float(self._cfg.get("remontee_auto_heures", 12))) * 3600
