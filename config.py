@@ -25,6 +25,10 @@ DEFAULTS = {
     # EXPERTEC Pro (Office Expert) : dossier d'installation. Laissé vide →
     # emplacement standard (C:\\OfficeExpert.NET).
     "expertec_root": "",
+    # Remontée automatique des DPE publiés à l'ADEME (EXPERTEC et LICIEL) :
+    # au démarrage puis toutes les `remontee_auto_heures` heures.
+    "remontee_auto": True,
+    "remontee_auto_heures": 24,
     "reminder_debounce_seconds": 120,  # délai après dernière modif XML avant rappel
     # Intervalle de sondage de la base Analys'immo pour le rappel de
     # transmission (aucun fichier à surveiller : ADN écrit en base).
