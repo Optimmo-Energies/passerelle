@@ -6,31 +6,24 @@ from pathlib import Path
 from unittest import mock
 
 import auth
-import recap
 import remontee_auto
-import send
 
-ANALYSE_AVEC_ECART = {"lettre_dpe": "E", "ecarts": [{"type": "SANS_PORTE"}]}
-ANALYSE_SANS_ECART = {"lettre_dpe": "C", "ecarts": []}
-CFG = {"demo_mode": False, "require_auth": False}
-
-
-def _resultat(analyse: dict) -> send.Transmission:
-    return send.Transmission("ok", {"results": [{"analysis": analyse}]})
+CFG = {
+    "demo_mode": False,
+    "require_auth": True,
+    "api_url": "https://ingest.example/dpe_en_cours/upload",
+}
+N1, N2, N3 = "2600E0000001A", "2600E0000002B", "2600E0000003C"
 
 
-def _publie(cle: str, numero: str, publie_le: str, analyse=ANALYSE_SANS_ECART, erreur=None):
-    """DPE publié factice ; `envois` compte les appels d'envoi."""
-    envois = []
+def _publie(cle: str, numero: str, publie_le: str = "2026-12-16T09:00:00") -> dict:
+    return {"cle": cle, "logiciel": "EXPERTEC", "nom": f"dossier {cle}",
+            "numero": numero, "publie_le": publie_le}
 
-    def envoyer():
-        envois.append(cle)
-        if erreur:
-            raise erreur
-        return {"dossier": cle, "adresse": "1 rue de l'Exemple"}, _resultat(analyse)
 
-    return {"cle": cle, "logiciel": "EXPERTEC", "nom": cle, "numero": numero,
-            "publie_le": publie_le, "envoyer": envoyer, "envois": envois}
+class Reponse:
+    def __init__(self, code: int, text: str = ""):
+        self.status_code, self.text, self.ok = code, text, 200 <= code < 300
 
 
 class TestRegistre(unittest.TestCase):
@@ -42,51 +35,67 @@ class TestRegistre(unittest.TestCase):
     def test_registre_cree_a_la_date_du_jour(self):
         registre = remontee_auto.charger(self.path)
         self.assertEqual(registre["depuis"][:10], datetime.now().isoformat()[:10])
-        self.assertEqual((registre["transmis"], registre["echecs"]), ({}, {}))
+        self.assertEqual(registre["transmis"], {})
 
     def test_registre_illisible_recree(self):
         self.path.write_text("{pas du json", encoding="utf-8")
         self.assertEqual(remontee_auto.charger(self.path)["transmis"], {})
 
-    def test_noter_un_envoi_manuel(self):
-        remontee_auto.noter("expertec:7", "2600E0000001A", self.path)
-        self.assertEqual(
-            remontee_auto.charger(self.path)["transmis"], {"expertec:7": "2600E0000001A"}
-        )
-
-    def test_noter_sans_numero_sans_effet(self):
-        remontee_auto.noter("expertec:7", "—", self.path)
-        remontee_auto.noter("expertec:8", None, self.path)
-        self.assertFalse(self.path.exists())
-
 
 class TestSelection(unittest.TestCase):
     REGISTRE = {"depuis": "2026-12-16T08:00:00",
-                "transmis": {"expertec:2": "NUM-2", "expertec:3": "ANCIEN"},
-                "echecs": {"expertec:4": remontee_auto.MAX_ECHECS}}
+                "transmis": {"expertec:2": N2, "expertec:3": N1}}
 
     def _cles(self, *publies) -> list[str]:
         return [p["cle"] for p in remontee_auto.a_remonter(list(publies), self.REGISTRE)]
 
     def test_publie_avant_l_installation_ignore(self):
-        self.assertEqual(self._cles(_publie("expertec:1", "N", "2026-12-15T23:59:59")), [])
+        self.assertEqual(self._cles(_publie("expertec:1", N1, "2026-12-15T23:59:59")), [])
 
     def test_publie_depuis_l_installation_retenu(self):
-        self.assertEqual(
-            self._cles(_publie("expertec:1", "N", "2026-12-16T09:00:00")), ["expertec:1"]
-        )
+        self.assertEqual(self._cles(_publie("expertec:1", N1)), ["expertec:1"])
 
-    def test_deja_transmis_ignore(self):
-        self.assertEqual(self._cles(_publie("expertec:2", "NUM-2", "2026-12-17T09:00:00")), [])
+    def test_deja_signale_ignore(self):
+        self.assertEqual(self._cles(_publie("expertec:2", N2)), [])
 
     def test_republie_sous_un_nouveau_numero_retenu(self):
-        self.assertEqual(
-            self._cles(_publie("expertec:3", "NOUVEAU", "2026-12-17T09:00:00")),
-            ["expertec:3"],
-        )
+        self.assertEqual(self._cles(_publie("expertec:3", N3)), ["expertec:3"])
 
-    def test_echecs_repetes_abandonnes(self):
-        self.assertEqual(self._cles(_publie("expertec:4", "N", "2026-12-17T09:00:00")), [])
+    def test_numero_mal_forme_ignore(self):
+        self.assertEqual(self._cles(_publie("expertec:1", "en attente")), [])
+
+
+class TestSignalement(unittest.TestCase):
+    def _signaler(self, *reponses):
+        with mock.patch.object(auth, "valid_access_token", return_value="jeton"), \
+                mock.patch.object(auth, "refresh"), \
+                mock.patch.object(remontee_auto.time, "sleep"), \
+                mock.patch.object(remontee_auto.requests, "post",
+                                  side_effect=list(reponses)) as post:
+            return remontee_auto.signaler(CFG, [_publie("expertec:1", N1)]), post
+
+    def test_appel_de_l_endpoint_des_dpe_publies(self):
+        ok, post = self._signaler(Reponse(200))
+        self.assertTrue(ok)
+        self.assertEqual(post.call_args.args[0], "https://ingest.example/dpe_en_cours/publies")
+        self.assertEqual(post.call_args.kwargs["json"], {
+            "dpes": [{"ref_dossier": "dossier expertec:1", "numero_ademe": N1}]})
+        self.assertEqual(post.call_args.kwargs["headers"], {"Authorization": "Bearer jeton"})
+
+    def test_jeton_expire_puis_nouvel_essai(self):
+        ok, post = self._signaler(Reponse(403, "Access Token Is Expired"), Reponse(200))
+        self.assertTrue(ok)
+        self.assertEqual(post.call_count, 2)
+
+    def test_refus_definitif_sans_nouvel_essai(self):
+        ok, post = self._signaler(Reponse(403, "aucun technicien"))
+        self.assertFalse(ok)
+        self.assertEqual(post.call_count, 1)
+
+    def test_erreur_serveur_retentee_trois_fois(self):
+        ok, post = self._signaler(Reponse(503), Reponse(503), Reponse(503))
+        self.assertFalse(ok)
+        self.assertEqual(post.call_count, 3)
 
 
 class TestPassage(unittest.TestCase):
@@ -94,69 +103,56 @@ class TestPassage(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.path = Path(tmp.name) / "remontee_auto.json"
-        remontee_auto.enregistrer(
-            {"depuis": "2026-01-01T00:00:00", "transmis": {}, "echecs": {}}, self.path
-        )
+        remontee_auto.enregistrer({"depuis": "2026-01-01T00:00:00", "transmis": {}}, self.path)
 
-    def _executer(self, publies: list[dict], cfg: dict = CFG) -> tuple[int, mock.Mock]:
-        with mock.patch.object(
-            remontee_auto, "publies_expertec", return_value=publies
-        ), mock.patch.object(
-            remontee_auto, "publies_liciel", return_value=[]
-        ), mock.patch.object(recap, "dispatch") as dispatch:
-            return remontee_auto.executer(cfg, path=self.path), dispatch
+    def _executer(self, publies, cfg=CFG, signale=True, session=True):
+        with mock.patch.object(remontee_auto, "publies_expertec", return_value=publies), \
+                mock.patch.object(remontee_auto, "publies_liciel", return_value=[]), \
+                mock.patch.object(remontee_auto, "session_utilisable",
+                                  return_value=session and not cfg.get("demo_mode")), \
+                mock.patch.object(remontee_auto, "signaler", return_value=signale) as signaler:
+            return remontee_auto.executer(cfg, self.path), signaler
 
-    def test_envoi_et_mail_en_cas_d_ecart(self):
-        publie = _publie("expertec:1", "N1", "2026-12-16T09:00:00", ANALYSE_AVEC_ECART)
-        nombre, dispatch = self._executer([publie])
-        self.assertEqual(nombre, 1)
-        dispatch.assert_called_once()
-        self.assertEqual(remontee_auto.charger(self.path)["transmis"], {"expertec:1": "N1"})
-
-    def test_pas_de_mail_sans_ecart(self):
-        nombre, dispatch = self._executer([_publie("expertec:1", "N1", "2026-12-16T09:00:00")])
-        self.assertEqual(nombre, 1)
-        dispatch.assert_not_called()
+    def test_signale_et_retient(self):
+        nombre, signaler = self._executer([_publie("expertec:1", N1), _publie("expertec:2", N2)])
+        self.assertEqual(nombre, 2)
+        self.assertEqual(len(signaler.call_args.args[1]), 2)
+        self.assertEqual(remontee_auto.charger(self.path)["transmis"],
+                         {"expertec:1": N1, "expertec:2": N2})
 
     def test_second_passage_sans_renvoi(self):
-        publie = _publie("expertec:1", "N1", "2026-12-16T09:00:00")
-        self._executer([publie])
-        self._executer([publie])
-        self.assertEqual(len(publie["envois"]), 1)
+        self._executer([_publie("expertec:1", N1)])
+        nombre, signaler = self._executer([_publie("expertec:1", N1)])
+        self.assertEqual(nombre, 0)
+        signaler.assert_not_called()
 
-    def test_echec_compte_et_retente(self):
-        publie = _publie("expertec:1", "N1", "2026-12-16T09:00:00", erreur=ValueError("x"))
-        for _ in range(remontee_auto.MAX_ECHECS + 2):
-            self._executer([publie])
-        self.assertEqual(len(publie["envois"]), remontee_auto.MAX_ECHECS)
+    def test_echec_non_retenu_donc_retente(self):
+        nombre, _ = self._executer([_publie("expertec:1", N1)], signale=False)
+        self.assertEqual(nombre, 0)
         self.assertEqual(remontee_auto.charger(self.path)["transmis"], {})
 
-    def test_session_expiree_arrete_le_passage(self):
-        premier = _publie("expertec:1", "N1", "2026-12-16T09:00:00",
-                          erreur=auth.ReauthRequired("expirée"))
-        second = _publie("expertec:2", "N2", "2026-12-16T09:00:00")
-        self._executer([premier, second])
-        self.assertEqual(second["envois"], [])
-        self.assertEqual(remontee_auto.charger(self.path)["echecs"], {})
+    def test_rien_si_desactive_ou_sans_session(self):
+        for cfg, session in (({**CFG, "remontee_auto": False}, True), (CFG, False)):
+            _, signaler = self._executer([_publie("expertec:1", N1)], cfg, session=session)
+            signaler.assert_not_called()
 
-    def test_rien_en_mode_demo_ni_desactive(self):
-        publie = _publie("expertec:1", "N1", "2026-12-16T09:00:00")
-        self._executer([publie], {"demo_mode": True})
-        self._executer([publie], {**CFG, "remontee_auto": False})
-        self.assertEqual(publie["envois"], [])
 
-    def test_rien_sans_session_valide(self):
-        publie = _publie("expertec:1", "N1", "2026-12-16T09:00:00")
-        with mock.patch.object(auth, "valid_access_token", return_value=None):
-            self._executer([publie], {"demo_mode": False, "require_auth": True})
-        self.assertEqual(publie["envois"], [])
+class TestSession(unittest.TestCase):
+    def test_jamais_en_mode_demo_ni_sans_authentification(self):
+        self.assertFalse(remontee_auto.session_utilisable({"demo_mode": True}))
+        self.assertFalse(remontee_auto.session_utilisable({"demo_mode": False}))
+
+    def test_session_valide_avec_droit_passerelle(self):
+        with mock.patch.object(auth, "valid_access_token", return_value="jeton"), \
+                mock.patch.object(auth, "has_passerelle_access", return_value=True):
+            self.assertTrue(remontee_auto.session_utilisable(CFG))
 
 
 class TestPubliesLiciel(unittest.TestCase):
     def test_dossier_avec_xml_ademe_date_par_ce_fichier(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            for nom, numero in (("MTP 0001", "2600E0000001A"), ("MTP 0002", None)):
+            for nom, numero in (("MTP 0001", N1), ("MTP 0002", None)):
                 (root / nom / "XML").mkdir(parents=True)
                 (root / nom / "XML" / "Table_Z_DPE_2020_General.xml").write_bytes(b"<r/>")
                 if numero:
@@ -164,12 +160,11 @@ class TestPubliesLiciel(unittest.TestCase):
                     xml.write_bytes(b"<dpe/>")
                     os.utime(xml, (1_800_000_000, 1_800_000_000))
             publies = remontee_auto.publies_liciel({"liciel_root": str(root)})
-        self.assertEqual([p["numero"] for p in publies], ["2600E0000001A"])
+        self.assertEqual([(p["nom"], p["numero"]) for p in publies], [("MTP 0001", N1)])
         self.assertEqual(
             publies[0]["publie_le"],
             datetime.fromtimestamp(1_800_000_000).isoformat(timespec="seconds"),
         )
-        self.assertTrue(publies[0]["cle"].startswith("liciel:"))
 
 
 if __name__ == "__main__":

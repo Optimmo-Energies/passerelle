@@ -11,7 +11,6 @@ import auth
 import dialog
 import expertec
 import recap
-import remontee_auto
 import send
 
 LOGICIEL = "EXPERTEC"
@@ -41,11 +40,6 @@ def send_one(base, resume: dict, cfg: dict, lot: recap.Lot, envoi: Callable) -> 
     def _transmettre() -> str:
         dpe = expertec.read_dpe(base, resume["expertec"]["id_mission"])
         result = send.send_expertec_dpe(dpe, cfg)
-        if not cfg.get("demo_mode", True):
-            remontee_auto.noter(
-                remontee_auto.cle_expertec(resume["expertec"]["id_mission"]),
-                dpe["summary"]["numero_ademe"],
-            )
         lot.transmis(dpe["summary"], LOGICIEL, result)
         return result
 

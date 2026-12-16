@@ -206,10 +206,6 @@ def _send_one(
     summary = liciel.parse_dpe_summary(dossier)
     xml_files = liciel.get_xml_files(dossier)
     result = send.send_dpe(xml_files, summary, cfg, dossier=dossier)
-    if not cfg.get("demo_mode", True):
-        remontee_auto.noter(
-            remontee_auto.cle_liciel(dossier), liciel.find_ademe_number(dossier)
-        )
     if lot is not None:
         lot.transmis(summary, "LICIEL", result)
     return result
@@ -1008,7 +1004,7 @@ def run() -> None:
     _watch["debounce"] = cfg.get("reminder_debounce_seconds", 120)
     _watch["poll"] = cfg.get("adn_poll_seconds", 180)
     _restart_watch(cfg)
-    remontee = remontee_auto.Planificateur(cfg, icon).start()
+    remontee = remontee_auto.Planificateur(cfg).start()
 
     def setup(icon_):
         icon_.visible = True
