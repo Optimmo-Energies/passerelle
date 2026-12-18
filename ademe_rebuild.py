@@ -192,12 +192,17 @@ _SYMBOLS = (
 )
 
 
-def _description(row: dict) -> str:
-    """description ADEME = `Elements_nom - Descriptions` (jetons décodés)."""
+def _description(row: dict, partie: int | None = None) -> str:
+    """
+    description ADEME = `Elements_nom - Descriptions` (jetons décodés).
+    Pour une partie de paroi découpée, le nom porte « (pN) » comme chez LICIEL.
+    """
     d = row.get("Descriptions", "")
     for token, sym in _SYMBOLS:
         d = d.replace(token, sym)
     nom = (row.get("Elements_nom") or "").strip()
+    if partie is not None:
+        nom = f"{nom} (p{partie})"
     return f"{nom} - {d}" if nom else d
 
 
@@ -209,14 +214,18 @@ def _is_lnc(row: dict) -> bool:
     )
 
 
-def _de_head(de: ET.Element, row: dict) -> None:
+def _de_head(de: ET.Element, row: dict, partie: int | None = None) -> None:
     """
     Tête commune de donnee_entree des parois (mur/PB/PH) : description,
     reference, reference_lnc, tv_coef_reduction_deperdition_id puis, pour
     les parois LNC, surface_aiu/aue et enum_cfg_isolation_lnc_id.
+    Une partie de paroi découpée N > 1 a pour référence `Clef(pN)`.
     """
-    add(de, "description", _description(row))
-    add(de, "reference", row.get("Clef", ""))
+    add(de, "description", _description(row, partie))
+    reference = row.get("Clef", "")
+    if partie is not None and partie > 1:
+        reference = f"{reference}(p{partie})"
+    add(de, "reference", reference)
     lnc = _is_lnc(row)
     add(de, "reference_lnc", ("LNC" + row.get("Clef", "")) if lnc else NIL)
     # Absent du blob pour l'adjacence 22 (local chauffé) → constante 283.
@@ -279,13 +288,36 @@ def _type_doublage(row: dict) -> str:
 _EPAISSEUR = re.compile(r"(\d+(?:[.,]\d+)?)\s*cm")
 
 
-def build_mur(ctx: "Ctx", row: dict) -> ET.Element:
+def build_murs(ctx: "Ctx", row: dict) -> list[ET.Element]:
+    """
+    Murs ADEME d'une ligne Mur LICIEL. Un mur saisi sur plusieurs orientations
+    (« 2,4 ») devient, comme dans l'export LICIEL, un mur par orientation, la
+    surface étant répartie à parts égales.
+    """
+    brut = _a(row, "Calcul_Composant_xml/enum_orientation_id")
+    orientations = [o.strip() for o in brut.split(",") if o.strip()]
+    if len(orientations) <= 1:
+        return [build_mur(ctx, row, brut.strip(), dec(row.get("Surface_Actuel")))]
+    surface = rnd(str((num(row.get("Surface_Actuel")) or 0) / len(orientations)), 2)
+    return [
+        build_mur(ctx, row, orientation, surface, partie)
+        for partie, orientation in enumerate(orientations, start=1)
+    ]
+
+
+def build_mur(
+    ctx: "Ctx",
+    row: dict,
+    orientation: str,
+    surface: str,
+    partie: int | None = None,
+) -> ET.Element:
     mur = ET.Element("mur")
     de = ET.SubElement(mur, "donnee_entree")
-    _de_head(de, row)
-    add(de, "enum_orientation_id", _a(row, "Calcul_Composant_xml/enum_orientation_id"))
-    add(de, "surface_paroi_totale", dec(row.get("Surface_Actuel")))
-    add(de, "surface_paroi_opaque", dec(row.get("Surface_Actuel")))
+    _de_head(de, row, partie)
+    add(de, "enum_orientation_id", orientation)
+    add(de, "surface_paroi_totale", surface)
+    add(de, "surface_paroi_opaque", surface)
     add(de, "paroi_lourde", _a(row, "lourd_inertie"))
     add(de, "tv_umur0_id", _a(row, "Calcul_Composant_xml/tv_umur0_id"))
     m = _EPAISSEUR.search(_a(row, "Cmb_Epaisseur_Txt"))
@@ -1114,6 +1146,23 @@ def build_caracteristique_generale(ctx: "Ctx") -> ET.Element:
     return cg
 
 
+def _classe_altitude(ctx: "Ctx") -> str:
+    """
+    enum_classe_altitude_id (1 : < 400 m, 2 : 400 à 800 m, 3 : > 800 m).
+    L'index du menu LICIEL vaut la classe quand il est entre 1 et 3 ; sinon le
+    menu porte une altitude en mètres, d'où l'on déduit la classe.
+    """
+    index = ctx.g("CmbAltitude_index").strip()
+    if index in ("1", "2", "3"):
+        return index
+    altitude = num(ctx.r("Bien_Altitude"))
+    if altitude is None:
+        altitude = num(ctx.g("CmbAltitude_valeur"))
+    if altitude is None:
+        return "1"
+    return "1" if altitude < 400 else ("2" if altitude <= 800 else "3")
+
+
 def build_meteo(ctx: "Ctx") -> ET.Element:
     meteo = ET.Element("meteo")
     add(
@@ -1121,7 +1170,7 @@ def build_meteo(ctx: "Ctx") -> ET.Element:
         "enum_zone_climatique_id",
         _ZONES.get(ctx.r("Bien_Zone_Climatique").strip(), "1"),
     )
-    add(meteo, "enum_classe_altitude_id", ctx.g("CmbAltitude_index") or "1")
+    add(meteo, "enum_classe_altitude_id", _classe_altitude(ctx))
     add(
         meteo,
         "batiment_materiaux_anciens",
@@ -1460,7 +1509,7 @@ def build_dpe(dossier: Path, cfg: dict | None = None) -> ET.Element | None:
 
     murs = ET.SubElement(enveloppe, "mur_collection")
     for row in ctx.by_element("Mur"):
-        murs.append(build_mur(ctx, row))
+        murs.extend(build_murs(ctx, row))
     pbs = ET.SubElement(enveloppe, "plancher_bas_collection")
     for row in ctx.by_element("Plancher"):
         pbs.append(build_plancher(ctx, row, "bas"))
