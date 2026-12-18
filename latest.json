@@ -1,6 +1,6 @@
 {
-    "notes": "EXPERTEC Pro : les DPE calcules dans EXPERTEC peuvent etre transmis, publies a l'ADEME ou non.",
+    "notes": "LICIEL : classe d altitude lue correctement et murs sur plusieurs orientations acceptes.",
     "url": "https://github.com/Optimmo-Energies/passerelle/releases/latest/download/PasserelleOptimmo.exe",
-    "version": "1.9.12",
-    "sha256": "39023b5cd7092de1934c4f930d6d6892cb821f65cac2e2e80132a77bc9593e68"
+    "version": "1.9.13",
+    "sha256": "82080962dc86785ca547d94671687d864855f7c76eb1a426da8d88b373052b43"
 }
